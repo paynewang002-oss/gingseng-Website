@@ -203,7 +203,7 @@ export const about = {
   "translations": {
     "en": {
       "title": "About us",
-      "description": "Jilin Baishan Chuanqi Health Pharmaceutical Co., Ltd. was established in 2005 and is headquartered in Ji’an, Jilin.",
+      "description": "吉林白山传奇生态农业科技有限公司 was established in 2005 and is headquartered in Ji’an, Jilin.",
       "sections": [
         {
           "heading": "Company profile",
@@ -221,7 +221,7 @@ export const about = {
     },
     "ja": {
       "title": "私たちについて",
-      "description": "吉林白山传奇健康药业有限公司は2005年に設立され、吉林省集安市に本社を置いています。",
+      "description": "吉林白山传奇生态农业科技有限公司は2005年に設立され、吉林省集安市に本社を置いています。",
       "sections": [
         {
           "heading": "会社概要",
@@ -239,7 +239,7 @@ export const about = {
     },
     "ko": {
       "title": "회사 소개",
-      "description": "지린 바이산촨치 건강약업유한공사(吉林白山传奇健康药业有限公司)는 2005년에 설립되었으며, 지린성 지안시에 본사를 두고 있습니다.",
+      "description": "吉林白山传奇生态农业科技有限公司는 2005년에 설립되었으며, 지린성 지안시에 본사를 두고 있습니다.",
       "sections": [
         {
           "heading": "기업 개요",
@@ -257,7 +257,7 @@ export const about = {
     },
     "zh-Hans": {
       "title": "关于我们",
-      "description": "吉林白山传奇健康药业有限公司成立于2005年，总部位于吉林省集安市。",
+      "description": "吉林白山传奇生态农业科技有限公司成立于2005年，总部位于吉林省集安市。",
       "sections": [
         {
           "heading": "公司概况",
@@ -275,7 +275,7 @@ export const about = {
     },
     "zh-Hant": {
       "title": "關於我們",
-      "description": "吉林白山傳奇健康藥業有限公司成立於2005年，總部位於吉林省集安市。",
+      "description": "吉林白山传奇生态农业科技有限公司成立於2005年，總部位於吉林省集安市。",
       "sections": [
         {
           "heading": "公司概況",

@@ -5,7 +5,7 @@ export const retailUi = {
     cardTitles: { white: 'White ginseng slices', whole: 'Whole sun-dried ginseng', forest: 'Forest-cultivated ginseng' },
     cardDetails: { white: 'Acrylic box, 60g or 100g', whole: 'Gift box, 80g', forest: 'Red gift box, 15g' },
     scenes: ['Planting among the trees', 'Ginseng harvesting'],
-    homeHeading: 'Changbai Mountain and ginseng', origin: 'Jilin, Northeast China',
+    homeHeading: 'Changbai Mountain Ginseng', origin: 'Jilin, Northeast China',
     knowledgeSoon: 'Articles will be added here.'
   },
   ja: {
@@ -14,7 +14,7 @@ export const retailUi = {
     cardTitles: { white: '白参スライス', whole: '丸ごと生干し人参', forest: '林下栽培人参' },
     cardDetails: { white: 'アクリル箱、60gまたは100g', whole: 'ギフトボックス、80g', forest: '赤いギフトボックス、15g' },
     scenes: ['木々の間での播種作業', '人参の収穫'],
-    homeHeading: '長白山と人参', origin: '中国東北部・吉林省',
+    homeHeading: '長白山人参', origin: '中国東北部・吉林省',
     knowledgeSoon: '記事を順次掲載します。'
   },
   ko: {
@@ -23,7 +23,7 @@ export const retailUi = {
     cardTitles: { white: '백삼 절편', whole: '통뿌리 건삼', forest: '임하재배 인삼' },
     cardDetails: { white: '아크릴 상자, 60g 또는 100g', whole: '선물 상자, 80g', forest: '붉은 선물 상자, 15g' },
     scenes: ['나무 사이에서 씨를 심는 작업', '인삼 수확'],
-    homeHeading: '창바이산과 인삼', origin: '중국 동북부 지린성',
+    homeHeading: '창바이산 인삼', origin: '중국 동북부 지린성',
     knowledgeSoon: '글을 차례로 게시할 예정입니다.'
   },
   'zh-Hans': {
@@ -32,7 +32,7 @@ export const retailUi = {
     cardTitles: { white: '白参片', whole: '整支生晒参', forest: '林下参' },
     cardDetails: { white: '亚克力盒，60g或100g', whole: '礼盒装，80g', forest: '红色礼盒，15g' },
     scenes: ['山林间的播种作业', '人参采挖'],
-    homeHeading: '长白山与人参', origin: '中国东北，吉林',
+    homeHeading: '长白山人参', origin: '中国东北，吉林',
     knowledgeSoon: '文章将陆续更新。'
   },
   'zh-Hant': {
@@ -41,7 +41,7 @@ export const retailUi = {
     cardTitles: { white: '白參片', whole: '整支生曬參', forest: '林下參' },
     cardDetails: { white: '亞克力盒，60g或100g', whole: '禮盒裝，80g', forest: '紅色禮盒，15g' },
     scenes: ['山林間的播種作業', '人參採挖'],
-    homeHeading: '長白山與人參', origin: '中國東北，吉林',
+    homeHeading: '長白山人參', origin: '中國東北，吉林',
     knowledgeSoon: '文章將陸續更新。'
   }
 };

@@ -412,6 +412,13 @@
   bindProductForm(document.querySelector('[data-add-product]'));
   bindGallery();
 
+  // Safari restores the pre-navigation loading state from its back-forward cache.
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    synchronizeCart();
+    renderCart();
+  });
+
   document.querySelectorAll('[data-checkout]').forEach(button => button.addEventListener('click', async () => {
     const status = button.parentElement.querySelector('.cart-status');
     synchronizeCart();
@@ -424,6 +431,7 @@
       return;
     }
     button.disabled = true;
+    status.dataset.error = 'false';
     status.textContent = c.loading;
     try {
       const response = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lines: cart.map(line => ({ variantId: line.variantId, quantity: line.quantity })), currency: 'USD', displayCurrency: currency, locale: page.locale, visitorConsent: checkoutPrivacyChoices() }) });

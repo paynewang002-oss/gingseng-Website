@@ -75,7 +75,7 @@ const en = {
         paragraphs: [
           'Our goods are dispatched directly from the ginseng-producing region in Jilin, China. Standard in-stock orders are planned for dispatch within three to five business days after payment confirmation.',
           'Business days for preparation are Monday to Friday, excluding public holidays at the dispatch location. Any special preparation time is confirmed with you before we accept the order.',
-          'Online checkout is currently being prepared. Payment methods and available delivery routes will be confirmed before sales open.'
+          'Online checkout is available. Available payment methods and delivery options are shown at checkout.'
         ]
       },
       {
@@ -200,7 +200,7 @@ const en = {
         heading: 'The seller and these terms',
         paragraphs: [
           `This website is operated by ${company} under the Changbaishan Ginseng name. Our address is ${addressEn}. Contact [${email}](mailto:${email}) or ${phone}.`,
-          'These terms apply to website use and retail purchases. The product information, confirmed order, shipping policy and return policy form part of the purchase arrangements. The website is currently preparing online checkout.'
+          'These terms apply to website use and retail purchases. The product information, confirmed order, shipping policy and return policy form part of the purchase arrangements.'
         ]
       },
       {
@@ -311,7 +311,7 @@ const zhHans = {
         paragraphs: [
           '商品从中国吉林人参产区直接发出。普通现货订单计划在确认付款后三至五个工作日内交给承运商。',
           '备货工作日为周一至周五，发货地法定节假日除外。如商品需要特殊备货时间，会在接受订单前向您确认。',
-          '网站正在准备线上结账。正式开放销售前，会确认可用支付方式及配送线路。'
+          '网站已开放线上结账，可用支付方式及配送选项以结账页面显示为准。'
         ]
       },
       {
@@ -436,7 +436,7 @@ const zhHans = {
         heading: '经营主体及适用范围',
         paragraphs: [
           `本网站由${company}以Changbaishan Ginseng名称经营，地址为${address}。联系方式为 [${email}](mailto:${email}) 及 ${phone}。`,
-          '本条款适用于网站使用和零售购买。商品信息、确认订单、配送政策及退货政策构成相应交易安排。目前网站正在准备线上结账。'
+          '本条款适用于网站使用和零售购买。商品信息、确认订单、配送政策及退货政策构成相应交易安排。'
         ]
       },
       {
@@ -526,7 +526,7 @@ const zhHant = {
       { heading: '從產地直接出貨', paragraphs: [
         '商品從中國吉林人參產區直接寄出。一般現貨訂單計劃在確認付款後三至五個工作天內交給承運商。',
         '備貨工作日為週一至週五，出貨地法定假日除外。如商品需要特殊備貨時間，會在接受訂單前向您確認。',
-        '網站正在準備線上結帳。正式開放銷售前，會確認可用付款方式及配送路線。'
+        '網站已開放線上結帳，可用付款方式及配送選項以結帳頁面顯示為準。'
       ] },
       { heading: '預計運輸時間', paragraphs: [
         '美國標準配送擬採用出貨後十五至二十五個工作天的運輸服務，備貨時間另計。最終預估以訂單實際採用的承運商及路線為準。',
@@ -606,7 +606,7 @@ const zhHant = {
     sections: [
       { heading: '經營主體及適用範圍', paragraphs: [
         `本網站由${company}以Changbaishan Ginseng名稱經營，地址為${address}。聯絡方式為 [${email}](mailto:${email}) 及 ${phone}。`,
-        '本條款適用於網站使用和零售購買。商品資訊、確認訂單、配送政策及退貨政策構成相應交易安排。目前網站正在準備線上結帳。'
+        '本條款適用於網站使用和零售購買。商品資訊、確認訂單、配送政策及退貨政策構成相應交易安排。'
       ] },
       { heading: '商品、價格與幣別', paragraphs: [
         '下單前請核對選中的商品、規格、淨含量和總價。人參根的外觀存在自然差異，所選商品說明會列明訂單包含的內容。',
@@ -677,7 +677,7 @@ const ja = {
       { heading: '産地からの直接発送', paragraphs: [
         '商品は中国吉林省の人参産地から直接発送します。通常の在庫商品は、お支払い確認後3〜5営業日以内に配送業者へ引き渡す予定です。',
         '出荷準備の営業日は月曜日から金曜日までで、発送地の祝日を除きます。特別な準備期間が必要な商品は、注文を受け付ける前に確認します。',
-        '現在オンライン決済の準備を進めています。販売開始前に、利用できる支払い方法と配送ルートを確定します。'
+        'オンライン決済をご利用いただけます。利用可能なお支払い方法と配送オプションは決済画面でご確認ください。'
       ] },
       { heading: '輸送日数の目安', paragraphs: [
         '米国への標準配送では、発送後15〜25営業日の輸送サービスを予定しています。出荷準備期間は別途必要です。最終的な目安は、ご注文に利用する配送業者とルートによって決まります。',
@@ -757,7 +757,7 @@ const ja = {
     sections: [
       { heading: '販売事業者と適用範囲', paragraphs: [
         `本サイトは ${company} がChangbaishan Ginsengの名称で運営しています。所在地は ${address}、連絡先は [${email}](mailto:${email}) および ${phone} です。`,
-        '本規約はサイトの利用と小売購入に適用します。商品情報、確認した注文、配送ポリシーと返品ポリシーが購入条件を構成します。現在、オンライン決済の準備を進めています。'
+        '本規約はサイトの利用と小売購入に適用します。商品情報、確認した注文、配送ポリシーと返品ポリシーが購入条件を構成します。'
       ] },
       { heading: '商品、価格と通貨', paragraphs: [
         '注文前に、選択した商品、仕様、内容量と合計金額をご確認ください。人参の根の外観には自然な個体差があります。選択した商品の説明に、注文内容を記載します。',
@@ -828,7 +828,7 @@ const ko = {
       { heading: '산지에서 직접 발송', paragraphs: [
         '상품은 중국 지린성의 인삼 생산지에서 직접 발송합니다. 일반 재고 상품은 결제 확인 후 3~5영업일 이내에 운송업체에 인계할 예정입니다.',
         '출고 준비 영업일은 월요일부터 금요일까지이며, 발송지 공휴일은 제외합니다. 특별한 준비 기간이 필요한 경우 주문 접수 전에 안내합니다.',
-        '현재 온라인 결제를 준비하고 있습니다. 판매 개시 전에 이용 가능한 결제수단과 배송 경로를 확인합니다.'
+        '온라인 결제를 이용하실 수 있습니다. 이용 가능한 결제수단과 배송 옵션은 결제 화면에서 확인해 주세요.'
       ] },
       { heading: '예상 운송 기간', paragraphs: [
         '미국 표준배송은 발송 후 15~25영업일의 운송 서비스를 계획하고 있습니다. 출고 준비 기간은 별도입니다. 최종 예상 기간은 실제 주문에 이용하는 운송업체와 경로에 따라 정해집니다.',
@@ -908,7 +908,7 @@ const ko = {
     sections: [
       { heading: '판매자와 적용 범위', paragraphs: [
         `이 웹사이트는 ${company}가 Changbaishan Ginseng 이름으로 운영합니다. 주소는 ${address}이며, 연락처는 [${email}](mailto:${email}) 및 ${phone}입니다.`,
-        '이 약관은 웹사이트 이용과 소매 구매에 적용됩니다. 상품 정보, 확인한 주문, 배송 정책 및 반품 정책이 구매 조건을 구성합니다. 현재 온라인 결제를 준비하고 있습니다.'
+        '이 약관은 웹사이트 이용과 소매 구매에 적용됩니다. 상품 정보, 확인한 주문, 배송 정책 및 반품 정책이 구매 조건을 구성합니다.'
       ] },
       { heading: '상품, 가격과 통화', paragraphs: [
         '주문 전에 선택한 상품, 옵션, 순중량 및 총금액을 확인해 주세요. 인삼 뿌리의 외관에는 자연적인 개체 차이가 있습니다. 선택한 상품 설명에 주문에 포함되는 내용을 안내합니다.',
@@ -943,5 +943,6 @@ const ko = {
 
 export const policyPages = ['returns', 'shipping', 'privacy', 'terms'].map(slug => ({
   slug,
+  updated: ['shipping', 'terms'].includes(slug) ? '2026-12-01' : '2026-11-12',
   translations: { en: en[slug], ja: ja[slug], ko: ko[slug], 'zh-Hans': zhHans[slug], 'zh-Hant': zhHant[slug] }
 }));
