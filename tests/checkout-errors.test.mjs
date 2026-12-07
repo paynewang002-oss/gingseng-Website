@@ -186,6 +186,53 @@ test('worker successful checkout remains compatible and does not log checkout UR
   assert.equal(log.mock.callCount(), 0);
 });
 
+test('HTTP storefront and API requests upgrade to the same HTTPS host before any side effects', async t => {
+  t.mock.method(globalThis, 'fetch', async () => assert.fail('Redirect must happen before Shopify'));
+  const env = { DB: { prepare() { assert.fail('Redirect must happen before database access'); } },
+    ASSETS: { fetch() { assert.fail('Redirect must happen before serving HTTP assets'); } } };
+  for (const host of ['changbaishanginseng.com', 'www.changbaishanginseng.com']) {
+    for (const path of ['/', '/products/white-ginseng-slices-6970044560409/?utm_source=friend', '/zh-hans/cart/']) {
+      const response = await worker.fetch(new Request(`http://${host}${path}`), env);
+      assert.equal(response.status, 308);
+      assert.equal(response.headers.get('Location'), `https://${host}${path}`);
+    }
+    const response = await worker.fetch(new Request(`http://${host}/api/checkout`, { method: 'POST',
+      headers: { Origin: `http://${host}`, 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }), env);
+    assert.equal(response.status, 308);
+    assert.equal(response.headers.get('Location'), `https://${host}/api/checkout`);
+  }
+});
+
+test('HTTPS checkout still rejects HTTP, opaque, absent and unrelated origins', async t => {
+  const cases = [
+    ['http://changbaishanginseng.com', 'insecure-site'],
+    ['http://www.changbaishanginseng.com', 'insecure-site'],
+    ['https://changbaishanginseng.com.attacker.example', 'untrusted'],
+    ['null', 'opaque'], [null, 'missing']
+  ];
+  for (const [sourceOrigin, kind] of cases) await t.test(kind + String(sourceOrigin), async t => {
+    const request = checkoutRequest();
+    if (sourceOrigin === null) request.headers.delete('Origin');
+    else request.headers.set('Origin', sourceOrigin);
+    const { log } = await failingWorker(t, async () => assert.fail('Untrusted origin must not reach Shopify'),
+      'ORIGIN_REJECTED', 403, environment(), request);
+    assert.equal(log.sourceOriginKind, kind);
+    assert.equal(log.requestScheme, 'https');
+    assert.equal('origin' in log, false);
+  });
+});
+
+test('HTTPS checkout works for both official hosts and local HTTP development remains usable', async t => {
+  t.mock.method(globalThis, 'fetch', async () => json(successfulCart()));
+  for (const base of ['https://changbaishanginseng.com', 'https://www.changbaishanginseng.com', 'http://localhost:8787']) {
+    const request = new Request(`${base}/api/checkout`, { method: 'POST', headers: { Origin: base, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload) });
+    const response = await worker.fetch(request, environment());
+    assert.equal(response.status, 200, base);
+    assert.deepEqual(await response.json(), { checkoutUrl });
+  }
+});
+
 async function storefrontSession(checkoutResponse, navigate = () => {}) {
   const status = { textContent: '', dataset: {} };
   const handlers = {};

@@ -67,7 +67,10 @@ function requireSameOrigin(request) {
   const url = new URL(request.url);
   const localOrigin = ['localhost', '127.0.0.1'].includes(url.hostname) && origin === url.origin;
   if (!ALLOWED_ORIGINS.has(origin) && !localOrigin) {
-    throw new HttpError(403, 'ORIGIN_REJECTED', 'Please send this request from our website.');
+    const sourceOriginKind = origin === null ? 'missing' : origin === 'null' ? 'opaque'
+      : ALLOWED_ORIGINS.has(origin.replace(/^http:/, 'https:')) ? 'insecure-site' : 'untrusted';
+    throw new HttpError(403, 'ORIGIN_REJECTED', 'Please reopen the product page from https://changbaishanginseng.com.',
+      { requestScheme: url.protocol.slice(0, -1), sourceOriginKind });
   }
 }
 
@@ -773,6 +776,12 @@ async function dynamicProductPage(request, env, missing) {
 
 async function handleRequest(request, env) {
   const url = new URL(request.url);
+  // Cloudflare Always Use HTTPS upgrades every public page at the edge. This
+  // also protects HTTP requests on routes that are evaluated by the Worker.
+  if (url.protocol === 'http:' && ALLOWED_ORIGINS.has(`https://${url.host}`)) {
+    url.protocol = 'https:';
+    return Response.redirect(url.href, 308);
+  }
   const path = url.pathname.replace(/\/$/, '') || '/';
   if (path === '/api/shopify/webhooks' && request.method === 'POST') return webhook(request, env);
   if (path.startsWith('/api/admin/')) {
