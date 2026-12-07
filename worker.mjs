@@ -16,10 +16,11 @@ let fxCache;
 let fxRequest;
 
 class HttpError extends Error {
-  constructor(status, code, message) {
+  constructor(status, code, message, diagnostics = {}) {
     super(message);
     this.status = status;
     this.code = code;
+    this.diagnostics = diagnostics;
   }
 }
 
@@ -258,15 +259,60 @@ async function configuration(request, env) {
 async function storefront(env, query, variables = {}) {
   const domain = shopDomain(env);
   if (!domain || !env.SHOPIFY_STOREFRONT_TOKEN) throw new HttpError(503, 'SHOP_NOT_CONNECTED', 'The shop connection is being prepared.');
-  const response = await fetch(`https://${domain}/api/${API_VERSION}/graphql.json`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Shopify-Storefront-Access-Token': env.SHOPIFY_STOREFRONT_TOKEN },
-    body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(15000)
-  });
-  if (!response.ok) throw new HttpError(502, 'SHOP_UNAVAILABLE', 'The shop is temporarily unavailable. Please try again.');
-  const result = await response.json();
-  if (result.errors?.length || !result.data) throw new HttpError(502, 'SHOP_UNAVAILABLE', 'The shop is temporarily unavailable. Please try again.');
+  let response;
+  try {
+    response = await fetch(`https://${domain}/api/${API_VERSION}/graphql.json`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Shopify-Storefront-Access-Token': env.SHOPIFY_STOREFRONT_TOKEN },
+      body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(15000)
+    });
+  } catch (error) {
+    const timeout = ['TimeoutError', 'AbortError'].includes(error?.name);
+    throw new HttpError(timeout ? 504 : 502, timeout ? 'SHOP_TIMEOUT' : 'SHOP_CONNECTION_FAILED', 'The shop connection could not be completed.');
+  }
+  const diagnostics = { upstreamStatus: response.status, upstreamRequestId: diagnosticId(response.headers.get('X-Request-ID')) };
+  if (!response.ok) {
+    const code = response.status === 429 ? 'SHOP_RATE_LIMITED' : response.status === 401 ? 'SHOP_AUTH_ERROR'
+      : [403, 430].includes(response.status) ? 'SHOP_REQUEST_BLOCKED' : 'SHOP_UNAVAILABLE';
+    throw new HttpError(code === 'SHOP_RATE_LIMITED' ? 429 : 502, code, 'The shop could not accept the request.', diagnostics);
+  }
+  let result;
+  try {
+    result = await response.json();
+  } catch (error) {
+    const timeout = ['TimeoutError', 'AbortError'].includes(error?.name);
+    throw new HttpError(timeout ? 504 : 502, timeout ? 'SHOP_TIMEOUT' : 'SHOP_RESPONSE_INVALID', 'The shop response could not be read.', diagnostics);
+  }
+  if (Array.isArray(result?.errors) && result.errors.length) {
+    diagnostics.graphqlCodes = diagnosticCodes(result.errors);
+    const code = diagnostics.graphqlCodes.includes('THROTTLED') ? 'SHOP_RATE_LIMITED'
+      : diagnostics.graphqlCodes.includes('ACCESS_DENIED') ? 'SHOP_AUTH_ERROR'
+      : diagnostics.graphqlCodes.includes('SHOP_INACTIVE') ? 'SHOP_INACTIVE' : 'SHOP_UNAVAILABLE';
+    throw new HttpError(code === 'SHOP_RATE_LIMITED' ? 429 : 502, code, 'The shop could not complete the request.', diagnostics);
+  }
+  if (!result?.data || typeof result.data !== 'object') throw new HttpError(502, 'SHOP_RESPONSE_INVALID', 'The shop response was incomplete.', diagnostics);
   return result.data;
+}
+
+function diagnosticId(value) {
+  return typeof value === 'string' && /^[a-zA-Z0-9-]{1,128}$/.test(value) ? value : undefined;
+}
+
+function diagnosticCodes(errors) {
+  return [...new Set(errors.map(error => error?.extensions?.code || error?.code)
+    .filter(code => typeof code === 'string' && /^[A-Z0-9_]{1,80}$/.test(code)))].slice(0, 8);
+}
+
+function checkoutFailure(request, error) {
+  const requestId = crypto.randomUUID();
+  const known = error instanceof HttpError;
+  const status = known ? error.status : 503;
+  const code = known ? error.code : 'SERVICE_UNAVAILABLE';
+  // Deliberately omit customer data, request bodies, checkout URLs and raw upstream messages.
+  console.error(JSON.stringify({ event: 'checkout_failed', requestId, code, status,
+    rayId: diagnosticId(request.headers.get('CF-Ray')), ...(known ? error.diagnostics : {}) }));
+  return json({ ok: false, error: code, message: known ? error.message : 'Checkout is temporarily unavailable.', requestId }, status,
+    { 'X-Request-ID': requestId, ...(status === 429 ? { 'Retry-After': code === 'RATE_LIMITED' ? '600' : '60' } : {}) });
 }
 
 const PRODUCT_FIELDS = `id handle title description
@@ -378,7 +424,12 @@ async function checkout(request, env) {
   const displayCurrency = CURRENCIES.includes(body.displayCurrency) ? body.displayCurrency : 'USD';
   const language = shopifyLanguage(body.locale);
   const privacy = visitorConsent(request, body.visitorConsent);
-  await rateLimit(request, env, 'checkout', 30);
+  try {
+    await rateLimit(request, env, 'checkout', 30);
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw new HttpError(503, 'CHECKOUT_STORAGE_ERROR', 'The checkout service could not check request availability.');
+  }
   const data = await storefront(env, `mutation Checkout($input: CartInput!, $language: LanguageCode!, $visitorConsent: VisitorConsent) @inContext(country: US, language: $language, visitorConsent: $visitorConsent) {
     cartCreate(input: $input) {
       cart { checkoutUrl totalQuantity lines(first: ${MAX_CART_LINES}) { nodes { quantity merchandise { ... on ProductVariant { id } } } } }
@@ -386,14 +437,20 @@ async function checkout(request, env) {
     }
   }`, { input: { lines, attributes: [{ key: 'Display currency', value: displayCurrency }] }, language, visitorConsent: privacy });
   const result = data.cartCreate;
-  if (result.userErrors?.length || !result.cart) throw new HttpError(409, 'CART_UNAVAILABLE', 'A product or quantity is unavailable. Please review your bag.');
+  if (!result) throw new HttpError(502, 'SHOP_RESPONSE_INVALID', 'The shop response was incomplete.');
+  if (result.userErrors?.length || !result.cart) throw new HttpError(409, 'CART_UNAVAILABLE', 'A product or quantity could not be accepted. Please review your bag.',
+    { cartErrorCodes: diagnosticCodes(result.userErrors || []) });
   const expected = new Map(lines.map(line => [line.merchandiseId, line.quantity]));
-  const actual = result.cart.lines.nodes;
+  const actual = result.cart.lines?.nodes;
+  if (!Array.isArray(actual) || actual.some(line => !line?.merchandise?.id || !Number.isInteger(line.quantity))) {
+    throw new HttpError(502, 'SHOP_RESPONSE_INVALID', 'The shop response was incomplete.');
+  }
   if (actual.length !== expected.size || actual.some(line => expected.get(line.merchandise.id) !== line.quantity)) {
     throw new HttpError(409, 'CART_CHANGED', 'Product availability has changed. Please review your bag.');
   }
-  const url = new URL(result.cart.checkoutUrl);
-  if (url.protocol !== 'https:') throw new HttpError(502, 'CHECKOUT_UNAVAILABLE', 'Checkout is temporarily unavailable.');
+  let url;
+  try { url = new URL(result.cart.checkoutUrl); } catch { /* Report an invalid upstream checkout link below. */ }
+  if (!url || url.protocol !== 'https:' || url.username || url.password) throw new HttpError(502, 'CHECKOUT_URL_INVALID', 'The checkout link could not be verified.');
   return json({ checkoutUrl: url.href });
 }
 
@@ -744,6 +801,7 @@ export default {
     try {
       return await handleRequest(request, env);
     } catch (error) {
+      if (new URL(request.url).pathname.replace(/\/$/, '') === '/api/checkout') return checkoutFailure(request, error);
       if (error instanceof HttpError) return json({ ok: false, error: error.code, message: error.message }, error.status,
         error.status === 429 ? { 'Retry-After': '600' } : {});
       return json({ ok: false, error: 'SERVICE_UNAVAILABLE', message: 'The service is temporarily unavailable. Please try again.' }, 503);

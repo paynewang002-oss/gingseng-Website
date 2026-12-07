@@ -5,6 +5,11 @@
   "account_id": "eaf5c1fe54d3504461fc8f7d21b19b62",
   "compatibility_date": "2026-11-11",
   "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": { "invocation_logs": false }
+  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",

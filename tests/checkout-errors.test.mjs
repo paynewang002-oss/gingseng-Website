@@ -1,0 +1,245 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import vm from 'node:vm';
+import worker from '../worker.mjs';
+import { checkoutUi } from '../content/checkout-ui.mjs';
+import { ui } from '../content/ui.mjs';
+
+const source = await readFile(new URL('../public/site.js', import.meta.url), 'utf8');
+const sandbox = vm.createContext({ document: { getElementById: () => null }, navigator: { onLine: true },
+  AbortController, URL, setTimeout, clearTimeout, Date, fetch: () => { throw new Error('Unexpected real request'); } });
+vm.runInContext(source, sandbox);
+const { ginsengRequestCheckout, ginsengCheckoutFeedback, GinsengCheckoutError, ginsengCheckoutCategories } = vm.runInContext(
+  '({ ginsengRequestCheckout, ginsengCheckoutFeedback, GinsengCheckoutError, ginsengCheckoutCategories })', sandbox);
+
+const origin = 'https://changbaishanginseng.com';
+const variantId = 'gid://shopify/ProductVariant/123';
+const checkoutUrl = 'https://shop.changbaishanginseng.com/checkouts/test-only';
+const payload = { lines: [{ variantId, quantity: 2 }], currency: 'USD', locale: 'en' };
+const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status,
+  headers: { 'Content-Type': 'application/json', ...headers } });
+
+test('browser keeps backend error codes and feedback identifiers, without rendering raw messages', async () => {
+  const fetcher = async () => json({ error: 'RATE_LIMITED', requestId: 'request-123', message: '<private upstream text>' }, 429,
+    { 'CF-Ray': 'ray-456-SIN' });
+  await assert.rejects(ginsengRequestCheckout(payload, { fetcher }), error => {
+    assert.equal(error.code, 'RATE_LIMITED');
+    const feedback = ginsengCheckoutFeedback(error, checkoutUi['zh-Hans']);
+    assert.match(feedback, /结账尝试过于频繁/);
+    assert.match(feedback, /CK-RATE_LIMITED.*HTTP 429.*ID request-123.*Ray ray-456-SIN/);
+    assert.doesNotMatch(feedback, /private upstream/);
+    return true;
+  });
+});
+
+test('browser recognizes edge HTML errors, challenges and malformed successful responses', async () => {
+  for (const [response, expected] of [
+    [new Response('<h1>Access denied</h1>', { status: 403 }), 'REQUEST_BLOCKED'],
+    [new Response('<h1>Check your browser</h1>', { status: 503, headers: { 'cf-mitigated': 'challenge' } }), 'EDGE_CHALLENGE'],
+    [new Response('Unavailable', { status: 503 }), 'HTTP_ERROR'],
+    [new Response('<html>Unexpected page</html>'), 'INVALID_RESPONSE'],
+    [json({ error: 'UNTRUSTED_CUSTOM_CODE' }, 500), 'HTTP_ERROR'],
+    [json({ checkoutUrl: 'javascript:alert(1)' }), 'CHECKOUT_URL_INVALID'],
+    [json({ checkoutUrl: 'https://user:password@example.com/' }), 'CHECKOUT_URL_INVALID']
+  ]) await assert.rejects(ginsengRequestCheckout(payload, { fetcher: async () => response }), error => error.code === expected);
+});
+
+test('browser distinguishes connection failure, offline and request timeout, and never retries cart creation', async () => {
+  let attempts = 0;
+  const fetcher = async () => { attempts++; throw new TypeError('Network failure'); };
+  await assert.rejects(ginsengRequestCheckout(payload, { fetcher }), error => error.code === 'NETWORK_ERROR');
+  assert.equal(attempts, 1);
+  sandbox.navigator.onLine = false;
+  try {
+    await assert.rejects(ginsengRequestCheckout(payload, { fetcher }), error => error.code === 'OFFLINE');
+  } finally { sandbox.navigator.onLine = true; }
+  await assert.rejects(ginsengRequestCheckout(payload, { timeoutMs: 5, fetcher: async (_url, options) => new Promise((_resolve, reject) => {
+    options.signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true });
+  }) }), error => error.code === 'CLIENT_TIMEOUT');
+});
+
+test('browser successful checkout keeps the link and request body intact', async () => {
+  const result = await ginsengRequestCheckout(payload, { fetcher: async (url, options) => {
+    assert.equal(url, '/api/checkout');
+    assert.deepEqual(JSON.parse(options.body), payload);
+    return json({ checkoutUrl });
+  } });
+  assert.equal(result.url, checkoutUrl);
+});
+
+test('browser identifies a connection interrupted while reading the response body', async () => {
+  await assert.rejects(ginsengRequestCheckout(payload, { fetcher: async () => ({ status: 200, ok: true,
+    headers: new Headers({ 'CF-Ray': 'body-interrupted-SIN' }), async json() { throw new TypeError('stream interrupted'); }
+  }) }), error => error.code === 'NETWORK_ERROR' && error.rayId === 'body-interrupted-SIN');
+});
+
+test('all five languages cover every failure category and use device-neutral guidance', () => {
+  assert.equal(Object.keys(checkoutUi).length, 5);
+  for (const copy of Object.values(checkoutUi)) {
+    for (const category of new Set(Object.values(ginsengCheckoutCategories))) assert.ok(copy.checkoutErrors[category], category);
+    assert.doesNotMatch(JSON.stringify(copy), /Safari|Chrome/i);
+    assert.match(copy.checkoutHelp, /service@changbaishanginseng\.com/);
+  }
+  const feedback = ginsengCheckoutFeedback(new Error('private exception'), checkoutUi['zh-Hans']);
+  assert.match(feedback, /CK-CHECKOUT_FAILED/);
+  assert.doesNotMatch(feedback, /private exception/);
+  assert.equal(new GinsengCheckoutError('constructor').code, 'CHECKOUT_FAILED');
+});
+
+function environment(requests = 1) {
+  return { CHECKOUT_ENABLED: 'true', SHOPIFY_STORE_DOMAIN: 'test.myshopify.com',
+    SHOPIFY_STOREFRONT_TOKEN: 'token-not-for-logs', FORM_RATE_SECRET: 'secret-not-for-logs',
+    DB: { prepare: () => ({ bind() { return this; }, async first() { return { requests }; } }) } };
+}
+
+function checkoutRequest(body = payload, headers = {}) {
+  return new Request(`${origin}/api/checkout`, { method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json', 'CF-Connecting-IP': '198.51.100.1', 'CF-Ray': 'test-ray-SIN', ...headers },
+    body: JSON.stringify(body) });
+}
+
+function successfulCart(overrides = {}) {
+  return { data: { cartCreate: { cart: { checkoutUrl, lines: { nodes: [{ quantity: 2, merchandise: { id: variantId } }] } }, userErrors: [], ...overrides } } };
+}
+
+async function failingWorker(t, fetcher, expected, status = 502, env = environment(), request = checkoutRequest()) {
+  const logs = [];
+  t.mock.method(globalThis, 'fetch', fetcher);
+  t.mock.method(console, 'error', value => logs.push(JSON.parse(value)));
+  const response = await worker.fetch(request, env);
+  assert.equal(response.status, status);
+  const result = await response.json();
+  assert.equal(result.error, expected);
+  assert.match(result.requestId, /^[\da-f-]{36}$/);
+  assert.equal(response.headers.get('X-Request-ID'), result.requestId);
+  assert.equal(logs.length, 1);
+  assert.equal(logs[0].requestId, result.requestId);
+  assert.equal(logs[0].code, expected);
+  assert.doesNotMatch(JSON.stringify({ logs, result }), /token-not-for-logs|secret-not-for-logs|198\.51\.100\.1|private@example\.com|private upstream|test-only/);
+  return { response, result, log: logs[0] };
+}
+
+test('worker separates Shopify HTTP failures and preserves only safe upstream identifiers', async t => {
+  for (const [upstreamStatus, code, status] of [[430, 'SHOP_REQUEST_BLOCKED', 502], [403, 'SHOP_REQUEST_BLOCKED', 502],
+    [401, 'SHOP_AUTH_ERROR', 502], [429, 'SHOP_RATE_LIMITED', 429], [503, 'SHOP_UNAVAILABLE', 502]]) {
+    await t.test(String(upstreamStatus), async t => {
+      const { log } = await failingWorker(t, async () => new Response('private upstream', { status: upstreamStatus,
+        headers: { 'X-Request-ID': 'shopify-request-123' } }), code, status);
+      assert.equal(log.upstreamStatus, upstreamStatus);
+      assert.equal(log.upstreamRequestId, 'shopify-request-123');
+    });
+  }
+});
+
+test('worker separates Shopify GraphQL throttling, auth and other failures even with HTTP 200', async t => {
+  for (const [upstreamCode, code, status] of [['THROTTLED', 'SHOP_RATE_LIMITED', 429], ['ACCESS_DENIED', 'SHOP_AUTH_ERROR', 502],
+    ['SHOP_INACTIVE', 'SHOP_INACTIVE', 502], ['INTERNAL_SERVER_ERROR', 'SHOP_UNAVAILABLE', 502]]) {
+    await t.test(upstreamCode, async t => {
+      const { log } = await failingWorker(t, async () => json({ errors: [{ message: 'private upstream', extensions: { code: upstreamCode } }] }), code, status);
+      assert.deepEqual(log.graphqlCodes, [upstreamCode]);
+    });
+  }
+});
+
+test('worker separates Shopify timeout, connection failure and malformed body', async t => {
+  await t.test('timeout', async t => failingWorker(t, async () => { throw new DOMException('timeout', 'TimeoutError'); }, 'SHOP_TIMEOUT', 504));
+  await t.test('network', async t => failingWorker(t, async () => { throw new TypeError('private upstream'); }, 'SHOP_CONNECTION_FAILED'));
+  await t.test('body', async t => failingWorker(t, async () => new Response('not JSON'), 'SHOP_RESPONSE_INVALID'));
+  await t.test('missing data', async t => failingWorker(t, async () => json({}), 'SHOP_RESPONSE_INVALID'));
+});
+
+test('worker reports cart validation and invalid checkout links', async t => {
+  await t.test('cart rejected', async t => {
+    const { log } = await failingWorker(t, async () => json(successfulCart({ cart: null,
+      userErrors: [{ code: 'INVALID', message: 'private upstream' }] })), 'CART_UNAVAILABLE', 409);
+    assert.deepEqual(log.cartErrorCodes, ['INVALID']);
+  });
+  await t.test('cart changed', async t => failingWorker(t, async () => json(successfulCart({ cart: {
+    checkoutUrl, lines: { nodes: [{ quantity: 1, merchandise: { id: variantId } }] }
+  } })), 'CART_CHANGED', 409));
+  await t.test('missing lines', async t => failingWorker(t, async () => json(successfulCart({ cart: { checkoutUrl } })), 'SHOP_RESPONSE_INVALID'));
+  await t.test('bad URL', async t => failingWorker(t, async () => json(successfulCart({ cart: {
+    checkoutUrl: 'javascript:bad', lines: { nodes: [{ quantity: 2, merchandise: { id: variantId } }] }
+  } })), 'CHECKOUT_URL_INVALID'));
+});
+
+test('worker identifies local validation, rate limit and database failure before calling Shopify', async t => {
+  const noFetch = async () => assert.fail('Shopify must not be called');
+  await t.test('origin', async t => failingWorker(t, noFetch, 'ORIGIN_REJECTED', 403, environment(), checkoutRequest(payload, { Origin: 'null' })));
+  await t.test('invalid cart', async t => failingWorker(t, noFetch, 'INVALID_CART', 400, environment(), checkoutRequest({ ...payload, lines: [] })));
+  await t.test('disabled', async t => failingWorker(t, noFetch, 'CHECKOUT_NOT_READY', 409, { ...environment(), CHECKOUT_ENABLED: 'false' }));
+  await t.test('rate', async t => {
+    const { response } = await failingWorker(t, noFetch, 'RATE_LIMITED', 429, environment(31));
+    assert.equal(response.headers.get('Retry-After'), '600');
+  });
+  await t.test('database', async t => failingWorker(t, noFetch, 'CHECKOUT_STORAGE_ERROR', 503,
+    { ...environment(), DB: { prepare() { throw new Error('private@example.com'); } } }));
+});
+
+test('worker successful checkout remains compatible and does not log checkout URLs', async t => {
+  t.mock.method(globalThis, 'fetch', async () => json(successfulCart()));
+  const log = t.mock.method(console, 'error', () => assert.fail('Success should not emit failure logs'));
+  const response = await worker.fetch(checkoutRequest(), environment());
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { checkoutUrl });
+  assert.equal(log.mock.callCount(), 0);
+});
+
+async function storefrontSession(checkoutResponse, navigate = () => {}) {
+  const status = { textContent: '', dataset: {} };
+  const handlers = {};
+  const button = { disabled: true, parentElement: { querySelector: () => status },
+    addEventListener: (name, callback) => { handlers[name] = callback; } };
+  const product = { key: 'white', handle: 'test-product', title: 'Test product', images: [],
+    variants: [{ id: variantId, title: '100g', price: 60, available: true, options: [] }] };
+  const page = { locale: 'zh-Hans', ui: ui['zh-Hans'], retail: {}, catalog: [product], basePath: '/' };
+  const cart = [{ handle: product.handle, variantId, quantity: 2, signature: '100g', price: 60 }];
+  let requests = 0;
+  const context = vm.createContext({
+    document: { getElementById: id => id === 'page-data' ? { textContent: JSON.stringify(page) } : null,
+      querySelectorAll: selector => selector === '[data-checkout]' ? [button] : [], querySelector: () => null,
+      addEventListener() {}, cookie: '' },
+    window: { location: { assign: navigate }, addEventListener() {}, dispatchEvent() {} },
+    navigator: { onLine: true }, CustomEvent: class {},
+    localStorage: { getItem: key => key === 'ginseng-cart' ? JSON.stringify(cart) : null, setItem() {} },
+    AbortController, URL, setTimeout, clearTimeout, Date,
+    fetch: async url => {
+      if (url === '/api/config') return json({ checkoutEnabled: true });
+      if (url.startsWith('/api/products')) return json({ products: [product], checkoutEnabled: true });
+      requests++;
+      return checkoutResponse();
+    }
+  });
+  vm.runInContext(source, context);
+  await new Promise(setImmediate);
+  assert.equal(button.disabled, false, 'Initialisation should enable checkout');
+  return { button, status, click: () => handlers.click(), requestCount: () => requests };
+}
+
+test('real checkout button renders the classified server error and becomes usable again', async () => {
+  const session = await storefrontSession(() => json({ error: 'SHOP_TIMEOUT', requestId: 'server-request-123' }, 504));
+  await session.click();
+  assert.match(session.status.textContent, /等待结账服务响应超时/);
+  assert.match(session.status.textContent, /CK-SHOP_TIMEOUT.*HTTP 504.*ID server-request-123/);
+  assert.equal(session.status.dataset.error, 'true');
+  assert.equal(session.button.disabled, false);
+  assert.equal(session.requestCount(), 1);
+});
+
+test('real checkout button distinguishes a thrown redirect error from a request error', async () => {
+  const session = await storefrontSession(() => json({ checkoutUrl }), () => { throw new Error('Navigation denied'); });
+  await session.click();
+  assert.match(session.status.textContent, /已取得结账链接/);
+  assert.match(session.status.textContent, /CK-REDIRECT_FAILED/);
+  assert.equal(session.button.disabled, false);
+});
+
+test('real checkout button navigates to the returned link on success', async () => {
+  let destination;
+  const session = await storefrontSession(() => json({ checkoutUrl }), url => { destination = url; });
+  await session.click();
+  assert.equal(destination, checkoutUrl);
+  assert.equal(session.requestCount(), 1);
+  assert.equal(session.status.dataset.error, 'false');
+});

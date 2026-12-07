@@ -1,3 +1,5 @@
+import { checkoutUi } from './checkout-ui.mjs';
+
 export const languages = [
   { code: 'en', path: '/', label: 'English' },
   { code: 'ja', path: '/ja/', label: '日本語' },
@@ -8,6 +10,7 @@ export const languages = [
 
 export const ui = {
   en: {
+    ...checkoutUi.en,
     products: 'Retail products', knowledge: 'Ginseng knowledge', about: 'About us',
     language: 'Choose language', currency: 'Display currency', account: 'Log in', cart: 'Shopping bag',
     browse: 'Browse ginseng', read: 'Read the article', allArticles: 'Explore ginseng knowledge',
@@ -33,7 +36,7 @@ export const ui = {
     approximate: 'Converted prices are approximate. Checkout totals are in USD.',
     availability: 'Availability is confirmed at checkout.', unavailable: 'Currently unavailable',
     checkout: 'Continue to checkout', checkoutSoon: 'Online checkout is being prepared. Contact us about your order.',
-    checkoutError: 'Checkout could not be opened. Please try again or contact us.',
+    checkoutError: 'Checkout could not be opened. Please try again later, or use another browser or device.',
     emptyCart: 'Your bag is empty.', continueShopping: 'Continue shopping', remove: 'Remove', subtotal: 'Subtotal',
     totalNote: 'Shipping and any applicable taxes are confirmed at checkout.', close: 'Close',
     loading: 'Loading…', source: 'Sources', updated: 'Updated', companyPhoto: 'Our ginseng-growing environment',
@@ -55,6 +58,7 @@ export const ui = {
     }
   },
   ja: {
+    ...checkoutUi.ja,
     products: '人参商品', knowledge: '人参を知る', about: '私たちについて', language: '言語を選択', currency: '表示通貨', account: 'ログイン', cart: '買い物かご',
     browse: '商品を見る', read: '記事を読む', allArticles: '人参について学ぶ', productsTitle: '人参',
     productsIntro: '丸ごとの根からスライスまで。形、生育環境、包装を見ながらお選びください。',
@@ -74,7 +78,7 @@ export const ui = {
     deliveryNote: '中国吉林省から発送します。発送準備と配送の目安をご確認ください。',
     approximate: '換算価格は目安です。決済時の合計は米ドルで表示されます。', availability: '在庫状況は決済時に確認されます。', unavailable: '現在お取り扱いできません',
     checkout: '購入手続きへ', checkoutSoon: 'オンライン決済の準備中です。ご注文についてはお問い合わせください。',
-    checkoutError: '購入手続きを開けませんでした。再度お試しいただくか、お問い合わせください。',
+    checkoutError: '購入手続きを開けませんでした。時間をおいて再度お試しいただくか、別のブラウザや端末をご利用ください。',
     emptyCart: '買い物かごは空です。', continueShopping: '買い物を続ける', remove: '削除', subtotal: '小計', totalNote: '送料および適用される税金は決済時に確認されます。', close: '閉じる',
     loading: '読み込み中…', source: '参考資料', updated: '更新日', companyPhoto: '人参が育つ環境', skip: '本文へ移動', home: 'ホーム', next: 'さらに読む',
     cookieTitle: 'プライバシー設定', privacyScope: 'Shopifyアカウントとプラットフォーム全体のプライバシー設定は別途管理します。', shopifyPrivacy: 'Shopifyのプライバシー設定', cookieText: '必須の保存機能は買い物かごや表示設定に使います。この設定は当サイトの任意のアクセス解析と広告ツールに適用されます。',
@@ -86,6 +90,7 @@ export const ui = {
     productDescriptions: { white: '乾燥させた白参のスライスをアクリル箱に詰めました。スライスの規格と内容量をお選びください。', whole: '丸ごと乾燥させた人参をギフトボックスに詰めました。表示内容量は1箱80gです。', forest: '森林環境で栽培した人参を赤いギフトボックスに詰めました。表示内容量は1箱15gです。' }
   },
   ko: {
+    ...checkoutUi.ko,
     products: '인삼 제품', knowledge: '인삼 알아보기', about: '소개', language: '언어 선택', currency: '표시 통화', account: '로그인', cart: '장바구니',
     browse: '제품 보기', read: '글 읽기', allArticles: '인삼 지식 살펴보기', productsTitle: '인삼',
     productsIntro: '통뿌리와 절편을 형태, 재배 환경, 포장에 따라 살펴보세요.', knowledgeTitle: '인삼 지식',
@@ -105,7 +110,7 @@ export const ui = {
     deliveryNote: '중국 지린성에서 발송합니다. 발송 준비 및 예상 배송 기간을 확인해 주세요.',
     approximate: '환산 가격은 참고용입니다. 결제 시 합계는 미국 달러로 표시됩니다.', availability: '재고는 결제 단계에서 확인됩니다.', unavailable: '현재 구매할 수 없습니다',
     checkout: '결제 진행', checkoutSoon: '온라인 결제를 준비하고 있습니다. 주문 관련 내용은 문의해 주세요.',
-    checkoutError: '결제 페이지를 열지 못했습니다. 다시 시도하거나 문의해 주세요.',
+    checkoutError: '결제 페이지를 열지 못했습니다. 잠시 후 다시 시도하거나 다른 브라우저 또는 기기를 이용해 주세요.',
     emptyCart: '장바구니가 비어 있습니다.', continueShopping: '쇼핑 계속하기', remove: '삭제', subtotal: '소계', totalNote: '배송비 및 적용 세금은 결제 시 확인됩니다.', close: '닫기',
     loading: '불러오는 중…', source: '출처', updated: '업데이트', companyPhoto: '인삼이 자라는 환경', skip: '본문으로 이동', home: '홈', next: '더 알아보기',
     cookieTitle: '개인정보 설정', privacyScope: 'Shopify 계정 및 플랫폼 전체의 개인정보 선택은 별도로 관리됩니다.', shopifyPrivacy: 'Shopify 개인정보 관리', cookieText: '필수 저장 기능은 장바구니와 표시 설정을 유지합니다. 이 선택은 이 웹사이트의 선택적 분석 및 광고 도구에 적용됩니다.',
@@ -117,6 +122,7 @@ export const ui = {
     productDescriptions: { white: '건조한 백삼 절편을 아크릴 상자에 담았습니다. 절편 규격과 중량을 선택해 주세요.', whole: '통뿌리 건삼을 선물 상자에 담았습니다. 표시된 순중량은 상자당 80g입니다.', forest: '숲속 환경에서 재배한 인삼을 붉은 선물 상자에 담았습니다. 표시된 순중량은 상자당 15g입니다.' }
   },
   'zh-Hans': {
+    ...checkoutUi['zh-Hans'],
     products: '零售产品', knowledge: '人参知识', about: '关于我们', language: '选择语言', currency: '显示货币', account: '登录', cart: '购物袋',
     browse: '选购人参', read: '阅读文章', allArticles: '了解人参知识', productsTitle: '人参产品',
     productsIntro: '从整支到切片，按形态、生长环境和包装选择适合你的人参。', knowledgeTitle: '人参知识',
@@ -134,7 +140,7 @@ export const ui = {
     shippingNote: '订单满100美元或等值货币享标准配送包邮，未满每单收取10美元运费。',
     deliveryNote: '从中国吉林产地发货。请查看预计备货及运输时间。', approximate: '换算价格仅供参考，结账合计以美元显示。',
     availability: '库存情况在结账时确认。', unavailable: '当前无法购买', checkout: '前往结账',
-    checkoutSoon: '在线结账正在准备中，可先联系我们咨询订单。', checkoutError: '未能打开结账页面，请重试或联系我们。',
+    checkoutSoon: '在线结账正在准备中，可先联系我们咨询订单。', checkoutError: '暂时无法打开结账页面。请稍后重试，或更换浏览器、设备再试。',
     emptyCart: '购物袋还是空的。', continueShopping: '继续选购', remove: '移除', subtotal: '商品小计', totalNote: '运费及适用税费在结账时确认。', close: '关闭',
     loading: '加载中…', source: '资料来源', updated: '更新日期', companyPhoto: '人参生长的环境', skip: '跳转到正文', home: '首页', next: '继续了解',
     cookieTitle: '你的隐私选择', privacyScope: 'Shopify账户及平台范围的隐私选择需要单独管理。', shopifyPrivacy: '管理Shopify隐私选择', cookieText: '必要的存储功能用于购物袋和显示设置。这些选择管理本网站的可选访问分析和广告工具。',
@@ -145,6 +151,7 @@ export const ui = {
     productDescriptions: { white: '干燥白参切片，采用亚克力盒包装。可以按切片规格和净含量选择。', whole: '整支生晒人参，采用礼盒包装，标示净含量为每盒80g。', forest: '森林环境下栽培的人参，采用红色礼盒包装，标示净含量为每盒15g。' }
   },
   'zh-Hant': {
+    ...checkoutUi['zh-Hant'],
     products: '零售產品', knowledge: '人參知識', about: '關於我們', language: '選擇語言', currency: '顯示貨幣', account: '登入', cart: '購物袋',
     browse: '選購人參', read: '閱讀文章', allArticles: '了解人參知識', productsTitle: '人參產品',
     productsIntro: '從整支到切片，按形態、生長環境和包裝選擇適合你的人參。', knowledgeTitle: '人參知識',
@@ -162,7 +169,7 @@ export const ui = {
     shippingNote: '訂單滿100美元或等值貨幣享標準配送包郵，未滿每單收取10美元運費。',
     deliveryNote: '從中國吉林產地發貨。請查看預計備貨及運輸時間。', approximate: '換算價格僅供參考，結帳合計以美元顯示。',
     availability: '庫存情況在結帳時確認。', unavailable: '目前無法購買', checkout: '前往結帳',
-    checkoutSoon: '網上結帳正在準備中，可先聯絡我們諮詢訂單。', checkoutError: '未能開啟結帳頁面，請重試或聯絡我們。',
+    checkoutSoon: '網上結帳正在準備中，可先聯絡我們諮詢訂單。', checkoutError: '暫時無法開啟結帳頁面。請稍後重試，或更換瀏覽器、裝置再試。',
     emptyCart: '購物袋還是空的。', continueShopping: '繼續選購', remove: '移除', subtotal: '商品小計', totalNote: '運費及適用稅費在結帳時確認。', close: '關閉',
     loading: '載入中…', source: '資料來源', updated: '更新日期', companyPhoto: '人參生長的環境', skip: '跳轉到正文', home: '首頁', next: '繼續了解',
     cookieTitle: '你的隱私選擇', privacyScope: 'Shopify帳戶及平台範圍的隱私選擇需要單獨管理。', shopifyPrivacy: '管理Shopify隱私選擇', cookieText: '必要的儲存功能用於購物袋和顯示設定。這些選擇管理本網站的可選訪問分析和廣告工具。',

@@ -192,6 +192,7 @@ textarea { resize: vertical; }
 .form-trap { display: none; }
 .form-status { min-height: 1.5em; font-size: 14px; line-height: 1.6; margin: 16px 0 0; }
 .form-status[data-error=true] { color: #9c3c21; }
+.cart-status { white-space: pre-line; overflow-wrap: anywhere; }
 .contact-section .form-status[data-error=true] { color: #ffd0aa; }
 
 .newsletter { display: grid; grid-template-columns: .9fr 1fr; gap: 80px; align-items: start; margin: 0; padding: 55px 7.5%; background: var(--forest); color: var(--paper); border-bottom: 1px solid #536446; }

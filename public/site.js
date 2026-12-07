@@ -1,3 +1,78 @@
+// Shared by the storefront and the checkout failure regression tests.
+const ginsengCheckoutCategories = {
+  NETWORK_ERROR: 'network', OFFLINE: 'network', CLIENT_TIMEOUT: 'timeout', SHOP_TIMEOUT: 'timeout',
+  RATE_LIMITED: 'rateLimited', SHOP_RATE_LIMITED: 'rateLimited',
+  REQUEST_BLOCKED: 'blocked', SHOP_REQUEST_BLOCKED: 'shopBlocked', EDGE_CHALLENGE: 'blocked',
+  ORIGIN_REJECTED: 'origin', INVALID_CART: 'cart', CART_UNAVAILABLE: 'cart', CART_CHANGED: 'cartChanged',
+  CHECKOUT_NOT_READY: 'notReady', CATALOG_NOT_READY: 'catalogue',
+  SHOP_NOT_CONNECTED: 'configuration', SHOP_AUTH_ERROR: 'configuration', SHOP_INACTIVE: 'configuration',
+  SERVICE_CONFIGURATION: 'configuration', STORAGE_UNAVAILABLE: 'service', CHECKOUT_STORAGE_ERROR: 'service',
+  SHOP_CONNECTION_FAILED: 'shopConnection', SHOP_UNAVAILABLE: 'service', SERVICE_UNAVAILABLE: 'service',
+  HTTP_ERROR: 'service', INVALID_RESPONSE: 'response', SHOP_RESPONSE_INVALID: 'response',
+  CHECKOUT_URL_INVALID: 'response', CHECKOUT_UNAVAILABLE: 'response',
+  INVALID_CURRENCY: 'request', INVALID_CONSENT: 'request', INVALID_JSON: 'request', JSON_REQUIRED: 'request', BODY_TOO_LARGE: 'request',
+  REDIRECT_FAILED: 'redirect', CHECKOUT_FAILED: 'unknown'
+};
+
+function ginsengDiagnosticId(value) {
+  return typeof value === 'string' && /^[a-zA-Z0-9-]{1,128}$/.test(value) ? value : undefined;
+}
+
+class GinsengCheckoutError extends Error {
+  constructor(code, details = {}) {
+    super(code);
+    this.code = Object.prototype.hasOwnProperty.call(ginsengCheckoutCategories, code) ? code : 'CHECKOUT_FAILED';
+    this.status = Number.isInteger(details.status) ? details.status : undefined;
+    this.requestId = ginsengDiagnosticId(details.requestId);
+    this.rayId = ginsengDiagnosticId(details.rayId);
+  }
+}
+
+function ginsengCheckoutFeedback(error, copy) {
+  const failure = error instanceof GinsengCheckoutError ? error : new GinsengCheckoutError('CHECKOUT_FAILED');
+  const message = copy.checkoutErrors?.[ginsengCheckoutCategories[failure.code]] || copy.checkoutError || 'Checkout could not be opened. Please try again later.';
+  const reference = [`CK-${failure.code}`, failure.status ? `HTTP ${failure.status}` : '',
+    failure.requestId ? `ID ${failure.requestId}` : '', failure.rayId ? `Ray ${failure.rayId}` : '', new Date().toISOString()].filter(Boolean).join(' · ');
+  return [message, copy.checkoutHelp || 'For help, send a screenshot to service@changbaishanginseng.com.',
+    `${copy.checkoutReference || 'Feedback'}: ${reference}`].join('\n');
+}
+
+async function ginsengRequestCheckout(payload, { fetcher = fetch, timeoutMs = 25000 } = {}) {
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs);
+  let details = {};
+  try {
+    const response = await fetcher('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload), signal: controller.signal });
+    details = { status: response.status, requestId: response.headers.get('X-Request-ID'), rayId: response.headers.get('CF-Ray') };
+    let result;
+    try { result = await response.json(); } catch (error) {
+      if (timedOut) throw new GinsengCheckoutError('CLIENT_TIMEOUT', details);
+      if (['AbortError', 'TypeError'].includes(error?.name)) throw new GinsengCheckoutError('NETWORK_ERROR', details);
+      // A syntax error can mean an edge error returned HTML instead of our JSON.
+    }
+    if (timedOut) throw new GinsengCheckoutError('CLIENT_TIMEOUT', details);
+    if (result?.requestId) details.requestId = result.requestId;
+    if (!response.ok || response.headers.get('cf-mitigated') === 'challenge') {
+      const code = result?.error && Object.prototype.hasOwnProperty.call(ginsengCheckoutCategories, result.error) ? result.error
+        : response.headers.get('cf-mitigated') === 'challenge' ? 'EDGE_CHALLENGE'
+        : response.status === 403 ? 'REQUEST_BLOCKED' : response.status === 429 ? 'RATE_LIMITED' : 'HTTP_ERROR';
+      throw new GinsengCheckoutError(code, details);
+    }
+    if (!result || typeof result.checkoutUrl !== 'string') throw new GinsengCheckoutError('INVALID_RESPONSE', details);
+    let url;
+    try { url = new URL(result.checkoutUrl); } catch { /* Report an invalid link without rendering it. */ }
+    if (!url || url.protocol !== 'https:' || url.username || url.password) throw new GinsengCheckoutError('CHECKOUT_URL_INVALID', details);
+    return { url: url.href, ...details };
+  } catch (error) {
+    if (error instanceof GinsengCheckoutError) throw error;
+    throw new GinsengCheckoutError(timedOut ? 'CLIENT_TIMEOUT' : globalThis.navigator?.onLine === false ? 'OFFLINE' : 'NETWORK_ERROR', details);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 (() => {
   const pageElement = document.getElementById('page-data');
   if (!pageElement) return;
@@ -421,28 +496,28 @@
 
   document.querySelectorAll('[data-checkout]').forEach(button => button.addEventListener('click', async () => {
     const status = button.parentElement.querySelector('.cart-status');
+    const showFailure = error => { status.textContent = ginsengCheckoutFeedback(error, c); status.dataset.error = 'true'; };
     synchronizeCart();
-    if (!config.checkoutEnabled || !catalogReadyForCheckout || cart.some(line => !isShopifyId(line.variantId))) {
-      status.textContent = c.checkoutSoon;
+    if (!config.checkoutEnabled || !catalogReadyForCheckout) {
+      showFailure(new GinsengCheckoutError(!config.checkoutEnabled ? 'CHECKOUT_NOT_READY' : 'CATALOG_NOT_READY'));
+      return;
+    }
+    if (cart.some(line => !isShopifyId(line.variantId))) {
+      showFailure(new GinsengCheckoutError('INVALID_CART'));
       return;
     }
     if (cart.some(line => line.available === false)) {
-      status.textContent = c.unavailable;
+      showFailure(new GinsengCheckoutError('CART_UNAVAILABLE'));
       return;
     }
     button.disabled = true;
     status.dataset.error = 'false';
     status.textContent = c.loading;
     try {
-      const response = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lines: cart.map(line => ({ variantId: line.variantId, quantity: line.quantity })), currency: 'USD', displayCurrency: currency, locale: page.locale, visitorConsent: checkoutPrivacyChoices() }) });
-      const result = await response.json();
-      if (!response.ok || !result.checkoutUrl) throw new Error('checkout_unavailable');
-      const url = new URL(result.checkoutUrl);
-      if (url.protocol !== 'https:') throw new Error('invalid_checkout_url');
-      window.location.assign(url.href);
-    } catch {
-      status.textContent = c.checkoutError;
-      status.dataset.error = 'true';
+      const result = await ginsengRequestCheckout({ lines: cart.map(line => ({ variantId: line.variantId, quantity: line.quantity })), currency: 'USD', displayCurrency: currency, locale: page.locale, visitorConsent: checkoutPrivacyChoices() });
+      try { window.location.assign(result.url); } catch { throw new GinsengCheckoutError('REDIRECT_FAILED', result); }
+    } catch (error) {
+      showFailure(error);
       button.disabled = false;
     }
   }));
