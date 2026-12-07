@@ -470,9 +470,11 @@ async function ginsengRequestCheckout(payload, { fetcher = fetch, timeoutMs = 25
     if (!variant || variant.available === false || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) return;
     const signature = variantSignature(variant);
     const line = cart.find(item => item.handle === product.handle && item.signature === signature);
+    const previousQuantity = line?.quantity || 0;
     if (line) line.quantity = Math.min(99, line.quantity + quantity);
     else cart.push({ handle: product.handle, key: product.key, title: product.title, variantId: String(variant.id), signature, variantTitle: variant.title, quantity, price: Number(variant.price), image: originalProduct(product.handle)?.images[0].url || product.images[0]?.url || '', available: true });
     save('ginseng-cart', cart);
+    if (previousQuantity < 99) recordShoppingEvent('add-to-cart');
     form.querySelector('.form-status').textContent = c.added;
     renderCart();
     openDialog(document.getElementById('cart-dialog'));
@@ -515,7 +517,9 @@ async function ginsengRequestCheckout(payload, { fetcher = fetch, timeoutMs = 25
     status.textContent = c.loading;
     try {
       const result = await ginsengRequestCheckout({ lines: cart.map(line => ({ variantId: line.variantId, quantity: line.quantity })), currency: 'USD', displayCurrency: currency, locale: page.locale, visitorConsent: checkoutPrivacyChoices() });
+      recordShoppingEvent('checkout-link-ready');
       try { window.location.assign(result.url); } catch { throw new GinsengCheckoutError('REDIRECT_FAILED', result); }
+      recordShoppingEvent('checkout-redirect');
     } catch (error) {
       showFailure(error);
       button.disabled = false;
@@ -558,6 +562,19 @@ async function ginsengRequestCheckout(payload, { fetcher = fetch, timeoutMs = 25
   function trackingChoices() {
     const choices = consent || config.privacyDefaults || {};
     return { analytics: choices.analytics === true, marketing: !gpc && choices.marketing === true, preferences: true, sale_of_data: !gpc && choices.marketing === true };
+  }
+
+  // Best effort only: never wait for analytics or let it interrupt shopping.
+  // No visitor/session ID, cart contents, referrer, query string or checkout URL.
+  function recordShoppingEvent(event) {
+    if (!trackingChoices().analytics) return;
+    try {
+      void fetch(`/api/events/${event}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ analyticsConsent: true, version: 1, locale: page.locale }),
+        credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true
+      }).catch(() => {});
+    } catch { /* Optional analytics must not change the checkout outcome. */ }
   }
 
   function checkoutPrivacyChoices() {

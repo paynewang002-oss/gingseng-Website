@@ -27,3 +27,5 @@ Keep Cloudflare **SSL/TLS → Edge Certificates → Always Use HTTPS** enabled f
 ## Checkout diagnostics
 
 Run `npm test` for local checkout failure regression tests and `npm run build` to regenerate the five-language storefront. Checkout errors show a localized explanation and feedback details; the Worker logs matching failure identifiers without raw customer data or checkout links. See [the error reference](docs/checkout-error-reference.md) for the code mapping and diagnostic limits.
+
+Optional shopping-action counts cover successful cart additions, checkout-link receipt and initiated redirects, subject to the visitor's analytics choice. See [measurement definitions and Cloudflare chart filters](docs/shopping-analytics.md). These are action counts, not unique shoppers or confirmed payments.

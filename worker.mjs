@@ -161,6 +161,25 @@ async function rateLimit(request, env, bucket, limit) {
   if (row.requests > limit) throw new HttpError(429, 'RATE_LIMITED', 'Please wait a few minutes before trying again.');
 }
 
+const SHOPPING_EVENTS = new Set(['add-to-cart', 'checkout-link-ready', 'checkout-redirect']);
+
+async function shoppingEvent(request, env, event) {
+  if (!SHOPPING_EVENTS.has(event)) throw new HttpError(404, 'NOT_FOUND', 'Event not found.');
+  requireSameOrigin(request);
+  const body = await readJson(request, 256);
+  if (body.analyticsConsent !== true || body.version !== 1 ||
+      Object.keys(body).some(key => !['analyticsConsent', 'version', 'locale'].includes(key)) ||
+      !['en', 'ja', 'ko', 'zh-Hans', 'zh-Hant'].includes(body.locale)) {
+    throw new HttpError(400, 'INVALID_EVENT', 'Please check the event and analytics choice.');
+  }
+  await rateLimit(request, env, 'shopping-events', 120);
+  console.info(JSON.stringify({ event: 'shopping_event', action: event, locale: body.locale, version: 1 }));
+  // 204 means accepted; rejected/challenged requests must never enter that count.
+  return new Response(null, { status: 204, headers: {
+    'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'X-Content-Type-Options': 'nosniff'
+  } });
+}
+
 async function formSubmission(request, env, kind) {
   requireSameOrigin(request);
   const body = await readJson(request);
@@ -795,6 +814,7 @@ async function handleRequest(request, env) {
   if (path === '/api/contact' && request.method === 'POST') return formSubmission(request, env, 'contact');
   if (path === '/api/subscribe' && request.method === 'POST') return formSubmission(request, env, 'subscribe');
   if (path === '/api/checkout' && request.method === 'POST') return checkout(request, env);
+  if (path.startsWith('/api/events/') && request.method === 'POST') return shoppingEvent(request, env, path.slice('/api/events/'.length));
   if (path === '/account' && request.method === 'GET') {
     const destination = accountUrl(env);
     if (!destination) throw new HttpError(503, 'ACCOUNT_NOT_CONNECTED', 'Customer accounts are being prepared. Please contact us for help.');

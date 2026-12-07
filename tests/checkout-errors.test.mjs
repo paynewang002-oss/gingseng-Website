@@ -233,27 +233,39 @@ test('HTTPS checkout works for both official hosts and local HTTP development re
   }
 });
 
-async function storefrontSession(checkoutResponse, navigate = () => {}) {
+async function storefrontSession(checkoutResponse, navigate = () => {}, options = {}) {
   const status = { textContent: '', dataset: {} };
   const handlers = {};
   const button = { disabled: true, parentElement: { querySelector: () => status },
     addEventListener: (name, callback) => { handlers[name] = callback; } };
-  const product = { key: 'white', handle: 'test-product', title: 'Test product', images: [],
+  const product = { key: 'white', handle: 'test-product', title: 'Test product', images: [{ url: '/image.jpg' }],
     variants: [{ id: variantId, title: '100g', price: 60, available: true, options: [] }] };
   const page = { locale: 'zh-Hans', ui: ui['zh-Hans'], retail: {}, catalog: [product], basePath: '/' };
   const cart = [{ handle: product.handle, variantId, quantity: 2, signature: '100g', price: 60 }];
   let requests = 0;
+  const events = [];
+  const productPrice = { dataset: {} };
+  const addButton = {};
+  const form = { dataset: { addProduct: product.handle }, elements: { variant: { value: '0' }, quantity: { value: '1' } },
+    querySelector: selector => selector === '.form-status' ? status : selector === 'button[type=submit]' ? addButton : null,
+    addEventListener: (name, callback) => { handlers[`form-${name}`] = callback; } };
   const context = vm.createContext({
-    document: { getElementById: id => id === 'page-data' ? { textContent: JSON.stringify(page) } : null,
-      querySelectorAll: selector => selector === '[data-checkout]' ? [button] : [], querySelector: () => null,
+    document: { getElementById: id => id === 'page-data' ? { textContent: JSON.stringify(page) } : id === 'cart-dialog' ? { showModal() {} } : null,
+      querySelectorAll: selector => selector === '[data-checkout]' ? [button] : [],
+      querySelector: selector => selector === '[data-add-product]' ? form : selector === '[data-product-price]' ? productPrice : null,
       addEventListener() {}, cookie: '' },
     window: { location: { assign: navigate }, addEventListener() {}, dispatchEvent() {} },
     navigator: { onLine: true }, CustomEvent: class {},
-    localStorage: { getItem: key => key === 'ginseng-cart' ? JSON.stringify(cart) : null, setItem() {} },
+    localStorage: { getItem: key => key === 'ginseng-cart' ? JSON.stringify(cart)
+      : key === 'ginseng-privacy' && options.consent ? JSON.stringify(options.consent) : null, setItem() {} },
     AbortController, URL, setTimeout, clearTimeout, Date,
-    fetch: async url => {
+    fetch: async (url, init) => {
       if (url === '/api/config') return json({ checkoutEnabled: true });
       if (url.startsWith('/api/products')) return json({ products: [product], checkoutEnabled: true });
+      if (url.startsWith('/api/events/')) {
+        events.push({ url, ...init });
+        return options.sendEvent ? options.sendEvent() : new Response(null, { status: 204 });
+      }
       requests++;
       return checkoutResponse();
     }
@@ -261,7 +273,8 @@ async function storefrontSession(checkoutResponse, navigate = () => {}) {
   vm.runInContext(source, context);
   await new Promise(setImmediate);
   assert.equal(button.disabled, false, 'Initialisation should enable checkout');
-  return { button, status, click: () => handlers.click(), requestCount: () => requests };
+  return { button, status, form, events, add: () => handlers['form-submit']({ preventDefault() {}, currentTarget: form }),
+    click: () => handlers.click(), requestCount: () => requests };
 }
 
 test('real checkout button renders the classified server error and becomes usable again', async () => {
@@ -289,4 +302,70 @@ test('real checkout button navigates to the returned link on success', async () 
   assert.equal(destination, checkoutUrl);
   assert.equal(session.requestCount(), 1);
   assert.equal(session.status.dataset.error, 'false');
+});
+
+test('shopping analytics requires explicit consent and reports only successful actions', async () => {
+  for (const consent of [undefined, { analytics: false, marketing: true }]) {
+    const session = await storefrontSession(() => json({ checkoutUrl }), undefined, { consent });
+    session.add();
+    await session.click();
+    assert.equal(session.events.length, 0);
+  }
+  const options = { consent: { analytics: true, marketing: false } };
+  const session = await storefrontSession(() => json({ checkoutUrl }), undefined, options);
+  session.form.elements.quantity.value = '0';
+  session.add();
+  assert.equal(session.events.length, 0);
+  session.form.elements.quantity.value = '1';
+  session.add();
+  await session.click();
+  assert.deepEqual(session.events.map(e => e.url), ['/api/events/add-to-cart', '/api/events/checkout-link-ready', '/api/events/checkout-redirect']);
+  for (const event of session.events) {
+    assert.deepEqual(JSON.parse(event.body), { analyticsConsent: true, version: 1, locale: 'zh-Hans' });
+    assert.equal(event.keepalive, true);
+    assert.equal(event.credentials, 'omit');
+    assert.equal(event.referrerPolicy, 'no-referrer');
+  }
+  const rejected = await storefrontSession(() => json({ error: 'SHOP_TIMEOUT' }, 504), undefined, options);
+  await rejected.click();
+  assert.equal(rejected.events.length, 0);
+  const redirectFailed = await storefrontSession(() => json({ checkoutUrl }), () => { throw Error('blocked'); }, options);
+  await redirectFailed.click();
+  assert.deepEqual(redirectFailed.events.map(e => e.url), ['/api/events/checkout-link-ready']);
+});
+
+test('failed or hanging optional telemetry never delays checkout navigation', async () => {
+  for (const sendEvent of [() => Promise.reject(Error('blocked')), () => new Promise(() => {})]) {
+    let destination;
+    const session = await storefrontSession(() => json({ checkoutUrl }), url => { destination = url; },
+      { consent: { analytics: true, marketing: false }, sendEvent });
+    await session.click();
+    assert.equal(destination, checkoutUrl);
+    assert.equal(session.status.dataset.error, 'false');
+  }
+});
+
+test('event endpoint accepts only same-origin, consented, bounded events and logs no customer data', async t => {
+  const logs = [];
+  t.mock.method(console, 'info', value => logs.push(JSON.parse(value)));
+  const body = { analyticsConsent: true, version: 1, locale: 'zh-Hans' };
+  const request = (value = body, action = 'add-to-cart', headers = {}) => new Request(`${origin}/api/events/${action}`,
+    { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(value) });
+  for (const action of ['add-to-cart', 'checkout-link-ready', 'checkout-redirect']) {
+    const response = await worker.fetch(request(body, action), environment());
+    assert.equal(response.status, 204);
+    assert.equal(response.headers.get('Cache-Control'), 'no-store');
+  }
+  assert.deepEqual(logs, ['add-to-cart', 'checkout-link-ready', 'checkout-redirect'].map(action =>
+    ({ event: 'shopping_event', action, locale: 'zh-Hans', version: 1 })));
+  for (const [req, env, status] of [
+    [request({ ...body, analyticsConsent: false }), environment(), 400],
+    [request({ ...body, email: 'private@example.com' }), environment(), 400],
+    [request({ ...body, locale: 'ar' }), environment(), 400],
+    [request(body, 'purchase'), environment(), 404],
+    [request(body, 'add-to-cart', { Origin: 'https://other.example' }), environment(), 403],
+    [request(body), environment(121), 429],
+    [request({ ...body, unexpected: 'x'.repeat(300) }), environment(), 413]
+  ]) assert.equal((await worker.fetch(req, env)).status, status);
+  assert.equal(logs.length, 3, 'Rejected events must never be logged as accepted');
 });

@@ -164,7 +164,7 @@ const en = {
           'Essential cookies and similar storage support the cart, login, security and saved preferences.',
           'Essential settings apply by default in every region. You can actively enable optional analytics and advertising using the preference controls displayed on this page. Saved choices determine which optional features may operate.',
           'Saved refusals take priority over default settings. Supported Global Privacy Control signals are respected for the relevant advertising and data-sharing choices.',
-          'Google Analytics is part of our planned analytics setup. When configured and activated under the applicable controls, it helps measure visits and shopping activity. The privacy controls identify the optional services available at that time.'
+          'With your optional analytics choice enabled, our website sends counts of successful cart additions, checkout-link creation and attempted checkout redirects to Cloudflare. These events contain the action and page language, without email addresses, cart contents or visitor identifiers; a redirect does not confirm that checkout loaded or payment completed. Google Analytics is part of our planned analytics setup. When configured and activated under the applicable controls, it helps measure visits and shopping activity. The privacy controls identify the optional services available at that time.'
         ]
       },
       {
@@ -400,7 +400,7 @@ const zhHans = {
           '必要Cookie及类似存储用于购物车、登录、安全及保存偏好。',
           '所有地区默认仅采用必要设置。可选统计和广告由您通过本页直接展示的偏好控制主动开启。网站按已保存的选择运行相应的可选功能。',
           '已保存的拒绝选择优先于默认设置。受支持的全球隐私控制信号会应用于相应的广告及资料共享选择。',
-          'Google Analytics属于计划配置的统计工具。实际配置并按相应控制启用后，用于衡量访问及购物活动。届时可用的可选服务以隐私控制界面为准。'
+          '您开启可选统计后，网站会向Cloudflare上报加购成功、取得结账链接及发起结账跳转的动作次数。事件包含动作和页面语言，不附邮箱、购物袋内容或访客标识；跳转不代表支付页已打开或已付款。Google Analytics属于计划配置的统计工具。实际配置并按相应控制启用后，用于衡量访问及购物活动。届时可用的可选服务以隐私控制界面为准。'
         ]
       },
       {
@@ -582,7 +582,7 @@ const zhHant = {
         '必要Cookie及類似儲存用於購物車、登入、安全及保存偏好。',
         '所有地區預設僅採用必要設定。可選統計和廣告由您透過本頁直接顯示的偏好控制主動開啟。網站按已儲存的選擇運行相應的可選功能。',
         '已儲存的拒絕選擇優先於預設。受支援的全球隱私控制訊號會套用於相應的廣告及資料共享選擇。',
-        'Google Analytics屬於計劃設定的統計工具。實際設定並按相應控制啟用後，用於衡量造訪及購物活動。屆時可用的可選服務以隱私控制介面為準。'
+        '您開啟可選統計後，網站會向Cloudflare上報加購成功、取得結帳連結及發起結帳跳轉的動作次數。事件包含動作和頁面語言，不附電子郵件、購物袋內容或訪客識別碼；跳轉不代表付款頁已開啟或已付款。Google Analytics屬於計劃設定的統計工具。實際設定並按相應控制啟用後，用於衡量造訪及購物活動。屆時可用的可選服務以隱私控制介面為準。'
       ] },
       { heading: '電子郵件訂閱', paragraphs: [
         '行銷郵件以您的訂閱選擇為前提。您可透過郵件中的連結或聯絡我們取消訂閱。訂單、帳戶及服務通知與行銷訂閱分別處理。',
@@ -733,7 +733,7 @@ const ja = {
         '必須Cookieと同様の保存機能は、カート、ログイン、安全対策と設定の保存に使用します。',
         'すべての地域で、初期設定は必須の機能に限定します。任意のアクセス解析と広告機能は、このページ内の設定項目からお客様が明示的に有効にできます。保存した選択に従って、該当する任意の機能を動作させます。',
         '保存された拒否の選択を初期設定より優先します。対応するGlobal Privacy Control信号を、該当する広告とデータ共有の選択に適用します。',
-        'Google Analyticsは導入を予定している解析サービスです。設定後、該当する管理機能に従って有効にした場合、訪問と購入行動の測定に利用します。その時点で利用できる任意のサービスは、プライバシー管理画面でご確認いただけます。'
+        '任意のアクセス解析を有効にすると、カートへの追加成功、決済リンクの取得、決済ページへの移動操作の回数をCloudflareへ送信します。イベントには操作とページの言語を含み、メールアドレス、カートの内容、訪問者IDは含めません。移動操作は決済画面の読み込みや支払い完了を示しません。Google Analyticsは導入を予定している解析サービスです。設定後、該当する管理機能に従って有効にした場合、訪問と購入行動の測定に利用します。その時点で利用できる任意のサービスは、プライバシー管理画面でご確認いただけます。'
       ] },
       { heading: 'メールの購読', paragraphs: [
         'マーケティングメールは、お客様の購読の選択に基づいて配信します。メールのリンクまたは当社への連絡で購読を解除できます。注文、アカウントとサービスの通知は、マーケティングの購読とは別に扱います。',
@@ -884,7 +884,7 @@ const ko = {
         '필수 쿠키와 유사 저장 기능은 장바구니, 로그인, 보안과 설정 저장을 지원합니다.',
         '모든 지역에서 필수 설정을 기본으로 적용합니다. 선택적 분석과 광고는 이 페이지의 설정 항목에서 고객이 직접 활성화할 수 있습니다. 저장된 선택에 따라 해당 선택적 기능을 작동시킵니다.',
         '저장된 거부 선택은 기본 설정보다 우선합니다. 지원되는 Global Privacy Control 신호는 해당 광고 및 정보 공유 선택에 적용합니다.',
-        'Google Analytics는 도입 예정인 분석 도구입니다. 설정 후 해당 제어에 따라 활성화되면 방문 및 쇼핑 활동을 측정하는 데 사용합니다. 당시 이용 가능한 선택적 서비스는 개인정보 제어 화면에 안내됩니다.'
+        '선택적 분석을 활성화하면 장바구니 추가 성공, 결제 링크 생성 및 결제 페이지 이동 시도 횟수를 Cloudflare에 전송합니다. 이벤트에는 동작과 페이지 언어만 포함하며 이메일, 장바구니 내용, 방문자 식별자는 포함하지 않습니다. 이동 시도는 결제 화면 로딩이나 결제 완료를 뜻하지 않습니다. Google Analytics는 도입 예정인 분석 도구입니다. 설정 후 해당 제어에 따라 활성화되면 방문 및 쇼핑 활동을 측정하는 데 사용합니다. 당시 이용 가능한 선택적 서비스는 개인정보 제어 화면에 안내됩니다.'
       ] },
       { heading: '이메일 구독', paragraphs: [
         '마케팅 이메일은 고객의 구독 선택에 따라 발송합니다. 이메일의 링크 또는 당사에 연락하여 구독을 해지할 수 있습니다. 주문, 계정과 서비스 알림은 마케팅 구독과 별도로 처리합니다.',
@@ -943,6 +943,6 @@ const ko = {
 
 export const policyPages = ['returns', 'shipping', 'privacy', 'terms'].map(slug => ({
   slug,
-  updated: ['shipping', 'terms'].includes(slug) ? '2026-12-01' : '2026-11-12',
+  updated: slug === 'privacy' ? '2026-12-07' : ['shipping', 'terms'].includes(slug) ? '2026-12-01' : '2026-11-12',
   translations: { en: en[slug], ja: ja[slug], ko: ko[slug], 'zh-Hans': zhHans[slug], 'zh-Hant': zhHant[slug] }
 }));
