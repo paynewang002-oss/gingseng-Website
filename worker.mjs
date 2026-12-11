@@ -1,5 +1,6 @@
+import { communityRoute, ensureCommunityDatabase } from './community.mjs';
 const API_VERSION = '2026-10';
-const POLICY_VERSION = '2026-11-12';
+const POLICY_VERSION = '2026-12-11';
 const MAX_CART_LINES = 50;
 const SITE_ORIGIN = 'https://changbaishanginseng.com';
 const ALLOWED_ORIGINS = new Set([SITE_ORIGIN, 'https://www.changbaishanginseng.com']);
@@ -608,6 +609,9 @@ async function webhook(request, env) {
   }
   if (topic === 'customers/delete' || topic === 'customers/redact') {
     subject = customerId(body.customer?.id || body.admin_graphql_api_id || body.id);
+    statements.push(db.prepare('DELETE FROM community_sessions WHERE member_id IN (SELECT id FROM community_members WHERE shopify_id = ?)').bind(subject));
+    statements.push(db.prepare('DELETE FROM community_logins WHERE shopify_id = ?').bind(subject));
+    statements.push(db.prepare('DELETE FROM community_members WHERE shopify_id = ?').bind(subject));
     if (topic === 'customers/redact') {
       const suppliedEmail = typeof body.customer?.email === 'string' ? body.customer.email.toLowerCase() : '';
       for (const table of ['contacts', 'subscribers', 'consent_events']) {
@@ -626,6 +630,9 @@ async function webhook(request, env) {
   if (topic === 'shop/redact') {
     statements.push(db.prepare(`INSERT INTO settings (key, value, updated_at) VALUES ('shop_redacted', 'true', ?)
       ON CONFLICT(key) DO UPDATE SET value = 'true', updated_at = excluded.updated_at`).bind(now));
+    statements.push(db.prepare('DELETE FROM community_logins'));
+    statements.push(db.prepare('DELETE FROM community_sessions'));
+    statements.push(db.prepare('DELETE FROM community_members'));
     statements.push(db.prepare('DELETE FROM customers'));
     statements.push(db.prepare("DELETE FROM settings WHERE key IN ('customer_sync_state', 'customer_sync_lease')"));
   }
@@ -802,9 +809,28 @@ async function handleRequest(request, env) {
     return Response.redirect(url.href, 308);
   }
   const path = url.pathname.replace(/\/$/, '') || '/';
-  if (path === '/api/shopify/webhooks' && request.method === 'POST') return webhook(request, env);
+  const legacyKnowledge = url.pathname.match(/^\/(ja\/|ko\/|zh-hans\/|zh-hant\/)?blog(\/.*)?$/);
+  if (legacyKnowledge && ['GET', 'HEAD'].includes(request.method)) {
+    url.pathname = `/${legacyKnowledge[1] || ''}knowledge${legacyKnowledge[2] || '/'}`;
+    return Response.redirect(url.href, 308);
+  }
+  const community = await communityRoute(request, env, {
+    HttpError, json, requireDatabase, requireSameOrigin, readJson, rateLimit, adminGraphql, textValue, shopDomain
+  });
+  if (community) return community;
+  if (path === '/api/shopify/webhooks' && request.method === 'POST') {
+    await ensureCommunityDatabase(env.DB);
+    return webhook(request, env);
+  }
   if (path.startsWith('/api/admin/')) {
     await requireAdmin(request, env);
+    const moderation = path.match(/^\/api\/admin\/comments\/([a-f0-9-]{36})\/hide$/i);
+    if (moderation && request.method === 'POST') {
+      await ensureCommunityDatabase(env.DB);
+      const row = await requireDatabase(env).prepare("UPDATE community_comments SET status = 'hidden' WHERE id = ? RETURNING id").bind(moderation[1]).first();
+      if (!row) throw new HttpError(404, 'COMMENT_NOT_FOUND', 'The comment was not found.');
+      return json({ ok: true });
+    }
     if (path === '/api/admin/sync' && request.method === 'POST') return json(await syncCustomers(env));
     if (path === '/api/admin/export' && request.method === 'GET') return exportCsv(request, env);
     throw new HttpError(404, 'NOT_FOUND', 'The requested service was not found.');

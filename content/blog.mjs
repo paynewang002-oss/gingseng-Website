@@ -20,7 +20,7 @@ export const blogArticles = await Promise.all(manifest.map(async entry => {
     const title = heading.slice(2);
     const summary = lines.find(line => line.startsWith('> '));
     const description = language.code === 'en' ? entry.description : plain(summary || title).replace(/^.*?[：:]\s*/, '').slice(0, 180);
-    const body = marked.parse(lines.join('\n'), { gfm: true }).replace(/href="\/(blog|knowledge|products)\//g, `href="${language.path}$1/`);
+    const body = marked.parse(lines.join('\n'), { gfm: true }).replace(/href="\/(blog|knowledge|products)\//g, (_, section) => `href="${language.path}${section === 'blog' ? 'knowledge' : section}/`);
     // Questions and answers are copied from the visible Markdown, never invented.
     const faq = lines.join('\n').split('## Frequently asked questions')[1]?.split('\n---')[0] || '';
     const questions = [...faq.matchAll(/\*\*([^\n*]+\?)\*\*\n([^\n]+)/g)].map(match => ({ '@type': 'Question', name: plain(match[1]), acceptedAnswer: { '@type': 'Answer', text: plain(match[2]) } }));

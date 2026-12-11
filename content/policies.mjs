@@ -943,6 +943,15 @@ const ko = {
 
 export const policyPages = ['returns', 'shipping', 'privacy', 'terms'].map(slug => ({
   slug,
-  updated: slug === 'privacy' ? '2026-12-07' : ['shipping', 'terms'].includes(slug) ? '2026-12-01' : '2026-11-12',
+  updated: slug === 'privacy' ? '2026-12-11' : ['shipping', 'terms'].includes(slug) ? '2026-12-01' : '2026-11-12',
   translations: { en: en[slug], ja: ja[slug], ko: ko[slug], 'zh-Hans': zhHans[slug], 'zh-Hant': zhHant[slug] }
 }));
+
+const communityPrivacy = {
+  en: { heading: 'Customer sign-in and public discussion', paragraphs: ['When you sign in through Shopify, this website stores your Shopify customer identifier, email address, account name, public nickname, first sign-in time and most recent sign-in time in its own database to provide your website account and discussion features. A necessary secure session cookie lasts up to seven days. The website does not store your Shopify password. Signing in does not subscribe you to marketing.', 'Discussion nicknames, comment text, reply relationships and posting times are public and shared across language versions. Email addresses and account identifiers are not published with comments. You can delete your own comments; contact us to request access, correction or deletion of your website profile. Deleted Shopify customer accounts are removed from the website member database when the relevant Shopify deletion notification is received.'] },
+  ja: { heading: 'お客様のログインと公開コメント', paragraphs: ['Shopifyでログインすると、当サイトはお客様ID、メールアドレス、アカウント名、公開ニックネーム、初回と直近のログイン日時を独自のデータベースに保存し、アカウントとコメント機能に使用します。必須の安全なセッションCookieは最長7日間有効です。Shopifyのパスワードは保存せず、ログインだけで広告メールを購読することもありません。', 'ニックネーム、コメント、返信の関係、投稿日時は言語版をまたいで公開されます。メールアドレスとアカウントIDはコメントに公開されません。自分のコメントを削除でき、プロフィール情報の確認・訂正・削除は当店にご連絡ください。Shopifyからお客様削除の通知を受け取ると、該当するサイト会員情報も削除します。'] },
+  ko: { heading: '고객 로그인과 공개 토론', paragraphs: ['Shopify로 로그인하면 이 웹사이트는 Shopify 고객 식별자, 이메일, 계정 이름, 공개 닉네임, 최초·최근 로그인 시간을 자체 데이터베이스에 저장하여 계정과 댓글 기능을 제공합니다. 필수 보안 세션 쿠키는 최대 7일간 유지됩니다. Shopify 비밀번호는 저장하지 않으며 로그인만으로 마케팅을 구독하지 않습니다.', '닉네임, 댓글, 답글 관계, 작성 시각은 언어 버전 간에 공개됩니다. 이메일과 계정 식별자는 댓글에 공개되지 않습니다. 자신의 댓글을 삭제할 수 있으며 프로필 열람·정정·삭제는 당사에 요청할 수 있습니다. Shopify 고객 삭제 알림을 받으면 해당 웹사이트 회원 정보도 삭제합니다.'] },
+  'zh-Hans': { heading: '客户登录与公开留言', paragraphs: ['通过 Shopify 登录后，本站会在自己的数据库保存 Shopify 客户 ID、邮箱、账户名称、公开昵称、首次及最近登录时间，用于本站账户与留言功能。必要的安全会话 Cookie 最长保留七天；本站不保存 Shopify 密码，登录不会自动订阅营销邮件。', '昵称、留言内容、回复关系和发表时间会公开显示，并在各语言版本间共享；邮箱与账户 ID 不随留言公开。你可以删除自己的留言，也可联系我们申请查看、更正或删除本站个人资料。收到 Shopify 客户删除通知后，本站会删除对应会员资料及关联留言。'] },
+  'zh-Hant': { heading: '客戶登入與公開留言', paragraphs: ['透過 Shopify 登入後，本站會在自己的資料庫保存 Shopify 客戶 ID、電子郵件、帳戶名稱、公開暱稱、首次及最近登入時間，用於本站帳戶與留言功能。必要的安全工作階段 Cookie 最長保留七天；本站不保存 Shopify 密碼，登入不會自動訂閱行銷郵件。', '暱稱、留言內容、回覆關係和發表時間會公開顯示，並在各語言版本間共享；電子郵件與帳戶 ID 不隨留言公開。你可以刪除自己的留言，也可聯絡我們申請查看、更正或刪除本站個人資料。收到 Shopify 客戶刪除通知後，本站會刪除對應會員資料及關聯留言。'] }
+};
+for (const [locale, section] of Object.entries(communityPrivacy)) policyPages.find(page => page.slug === 'privacy').translations[locale].sections.push(section);

@@ -13,14 +13,15 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/account", "/account/*", "/products/*", "/ja/products/*", "/ko/products/*", "/zh-hans/products/*", "/zh-hant/products/*"],
+    "run_worker_first": ["/api/*", "/blog", "/blog/*", "/ja/blog", "/ja/blog/*", "/ko/blog", "/ko/blog/*", "/zh-hans/blog", "/zh-hans/blog/*", "/zh-hant/blog", "/zh-hant/blog/*", "/account", "/account/*", "/products/*", "/ja/products/*", "/ko/products/*", "/zh-hans/products/*", "/zh-hant/products/*"],
     "not_found_handling": "404-page"
   },
   "vars": {
     "SHOPIFY_STORE_DOMAIN": "76wrav-pz.myshopify.com",
     "SHOPIFY_CLIENT_ID": "8392dbe866975c5058d98a5deacb4a9d",
     "SHOPIFY_ACCOUNT_URL": "https://shopify.com/81127211146/account",
-    "CHECKOUT_ENABLED": "true"
+    "CHECKOUT_ENABLED": "true",
+    "SHOPIFY_PUBLIC_STORE_ORIGIN": "https://shop.changbaishanginseng.com"
   },
   "d1_databases": [
     {

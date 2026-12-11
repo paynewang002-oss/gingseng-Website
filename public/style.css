@@ -378,3 +378,19 @@ html:lang(ja) h2,html:lang(ko) h2,html:lang(zh-Hans) h2,html:lang(zh-Hant) h2 { 
 .blog-article .prose ol { padding-left: 24px; }
 .blog-editor-note { border-top: 1px solid var(--line); font-size: 14px; margin-top: 40px; }
 @media(max-width:620px) { .blog-figure { margin-bottom: 32px; } .blog-article blockquote { padding: 14px 18px; } }
+
+.discussion { margin: 70px auto; max-width: 900px; border-top: 1px solid var(--line); padding-top: 38px; }
+.discussion h2 { font-size: 34px; margin-bottom: 18px; }
+.discussion > p { color: var(--muted); line-height: 1.8; }
+.discussion form { margin: 28px 0; }
+.discussion form label { display: block; margin: 18px 0 8px; }
+.discussion input,.discussion textarea { width: 100%; border: 1px solid var(--line); border-radius: 0; background: transparent; color: inherit; padding: 12px; font: inherit; }
+.discussion input { max-width: 320px; }
+.discussion textarea { resize: vertical; }
+.discussion .fine-print { margin: 12px 0 20px; }
+.discussion-comment { border-top: 1px solid var(--line); padding: 24px 0; }
+.comment-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 16px; }
+.comment-heading time,.comment-parent { font-size: 13px; color: var(--muted); }
+.comment-body { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.8; margin: 14px 0; }
+.comment-text-button { padding: 7px 0; margin-right: 20px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
+.discussion [hidden] { display: none !important; }
