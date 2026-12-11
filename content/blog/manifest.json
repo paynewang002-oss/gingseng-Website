@@ -1,0 +1,68 @@
+[
+  {
+    "slug": "what-are-ginsenosides",
+    "date": "2026-12-11",
+    "description": "Ginsenosides are the saponins behind ginseng's reputation. What Rb1, Rg1 and Rg3 do, why absorption is poor, and what Compound K means for buyers.",
+    "seoTitle": "What Are Ginsenosides? A Plain-English Guide",
+    "image": "/images/blog/what-are-ginsenosides.webp",
+    "photoSource": "素材库/林下参基地/林下参照片/林下参24.JPG",
+    "sourceEnglish": "01_what-are-ginsenosides.md",
+    "sourceChinese": "01_人参里真正管事的东西.md",
+    "sourceSha256": "06fb4bd8010941e231fc316d786b5d2cfd53d671efe8cdb4e78514808b3ad490"
+  },
+  {
+    "slug": "why-ginseng-is-harvested-at-six-years",
+    "date": "2026-12-11",
+    "description": "Six years is the ginseng industry's default harvest age. What accumulates each year, why older roots decline, and how to verify age on a real root.",
+    "seoTitle": "Why Ginseng Is Harvested at Six Years",
+    "image": "/images/blog/why-ginseng-is-harvested-at-six-years.webp",
+    "photoSource": "素材库/林下参基地/林下参照片/林下参4.JPG",
+    "sourceEnglish": "02_why-ginseng-is-harvested-at-six-years.md",
+    "sourceChinese": "02_人参为什么大多是六年采.md",
+    "sourceSha256": "95df352fa4eaffbc2f8fa4623c6c865bc76924fbd91cecd2cd4f2391993809e0"
+  },
+  {
+    "slug": "how-ginseng-is-graded",
+    "date": "2026-12-11",
+    "description": "Korean red ginseng is graded Heaven, Earth, Good and Cut. What the scorecard measures, what \"roots per 600g\" means, and what grade cannot tell you.",
+    "seoTitle": "How Ginseng Is Graded: Cheon-sam to Jeol-sam",
+    "image": "/images/blog/how-ginseng-is-graded.webp",
+    "photoSource": "素材库/15年/IMG_0767-1.jpg",
+    "sourceEnglish": "03_how-ginseng-is-graded.md",
+    "sourceChinese": "03_分级到底在分什么.md",
+    "sourceSha256": "188f4a666e5f5e477acda6efb1b5f6c9b441b325352d047d4f75a6a6a5208363"
+  },
+  {
+    "slug": "how-to-judge-ginseng-root-quality",
+    "date": "2026-12-11",
+    "description": "Rhizome scars, iron-thread wrinkles, pearl nodules, density and colour. How graders read a root, what each feature means, and five red flags.",
+    "seoTitle": "How to Judge a Ginseng Root: 5 Features to Check",
+    "image": "/images/blog/how-to-judge-ginseng-root-quality.webp",
+    "photoSource": "素材库/15年/IMG_0783-1.jpg",
+    "sourceEnglish": "04_how-to-judge-ginseng-root-quality.md",
+    "sourceChinese": "04_一支人参好不好看五个地方.md",
+    "sourceSha256": "b9abb5dd4fbddc3d09959219a99f86ecdcc74707b45b2e3bf103ebca342a4435"
+  },
+  {
+    "slug": "why-changbai-mountain-ginseng",
+    "date": "2026-12-11",
+    "description": "Latitude, volcanic soil, cold dormancy and 450 years of cultivation. What makes the Changbai range the world's ginseng heartland, and how to verify origin.",
+    "seoTitle": "Why Changbai Mountain Grows 40% of the World's Ginseng",
+    "image": "/images/blog/why-changbai-mountain-ginseng.webp",
+    "photoSource": "素材库/林下参基地/林下参照片/森林26.JPG",
+    "sourceEnglish": "05_why-changbai-mountain-ginseng.md",
+    "sourceChinese": "05_产量占七成产值只占三成.md",
+    "sourceSha256": "76fb7db6d37c1ada2b01a3541d1a5149f655d2a828441400373ad57d7ead868c"
+  },
+  {
+    "slug": "sugar-in-red-ginseng",
+    "date": "2026-12-11",
+    "description": "China caps sugar in red ginseng at 20%. Inspectors have found samples at 50%. Five tests you can run at the counter, and why the prettier root is usually the suspect one.",
+    "seoTitle": "Sugar in Red Ginseng: How to Spot a Sugared Root",
+    "image": "/images/blog/sugar-in-red-ginseng.webp",
+    "photoSource": "素材库/15年/IMG_0776-1.jpg",
+    "sourceEnglish": "06_sugar-in-red-ginseng.md",
+    "sourceChinese": "06_红参里那点糖.md",
+    "sourceSha256": "dc409d9ee035a014c0857f261e971a48aae1e75285f93fa6a0694ed421ed010f"
+  }
+]

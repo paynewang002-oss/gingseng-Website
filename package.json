@@ -10,5 +10,8 @@
   },
   "devDependencies": {
     "wrangler": "4.143.0"
+  },
+  "dependencies": {
+    "marked": "15.0.12"
   }
 }
