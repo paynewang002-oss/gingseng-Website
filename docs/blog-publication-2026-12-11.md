@@ -18,3 +18,9 @@ Edit Markdown in `content/blog/<locale>/`, then `npm run build`. The build rende
 `npm run build`, `npm test`, `git diff --check`. The blog test checks all 30 localized articles and five directories for links, image files, canonical/hreflang, balanced quotes, visible FAQ parity, publication dates, and internal-note leakage. Existing checkout tests remain in place.
 
 Safety reference used for the educational disclaimer: https://www.nccih.nih.gov/health/asian-ginseng. Six-year premium specification reference: https://kgc-globalb2b.com/main/html.php?htmid=proc%2Fbrand.html. These references do not validate every quantitative statement in the supplied drafts.
+
+## Same-day correction requested by the user
+
+The initial new Blog index listed only the six new posts, omitting links to the three existing knowledge articles. Their bodies and original URLs were retained. The Blog index now lists all nine articles in every language. Original article URLs stay at `/knowledge/`; no duplicate article bodies or changed canonical URLs are introduced.
+
+Replaced the covers for grading, root quality and sugar processing. The user archived the former `素材库/15年/` images and explicitly excluded them from future use. The three rejected derived covers have been removed from published assets; replacements use new `-v2.webp` URLs to avoid stale image caches. The manifest records the new, still-accessible sources.

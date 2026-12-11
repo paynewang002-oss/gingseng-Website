@@ -2,15 +2,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import { languages } from '../content/ui.mjs';
+import { articles } from '../content/editorial.mjs';
 import { blogArticles } from '../content/blog.mjs';
 const readPage = path => readFile(new URL(`../public${path}index.html`, import.meta.url), 'utf8');
 
 test('all six supplied articles have five complete, linked, illustrated publication versions', async () => {
   assert.equal(blogArticles.length, 6);
+  for (const article of blogArticles) assert.ok(!article.photoSource.includes('/15年/'), 'Archived photos must not be used');
   const sitemap = await readFile(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
   for (const language of languages) {
     const index = await readPage(`${language.path}blog/`);
     const knowledge = await readPage(`${language.path}knowledge/`);
+    for (const previous of articles) {
+      const originalPath = `${language.path}knowledge/${previous.slug}/`;
+      assert.ok(index.includes(`href="${originalPath}"`), `Missing original article: ${originalPath}`);
+      const original = await readPage(originalPath);
+      assert.ok(original.includes(previous.translations[language.code].title));
+    }
     const home = await readPage(language.path);
     assert.match(home, new RegExp(`href="${language.path}blog/"`));
     for (const article of blogArticles) {
