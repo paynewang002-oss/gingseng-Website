@@ -24,3 +24,7 @@ Safety reference used for the educational disclaimer: https://www.nccih.nih.gov/
 The initial new Blog index listed only the six new posts, omitting links to the three existing knowledge articles. Their bodies and original URLs were retained. The Blog index now lists all nine articles in every language. Original article URLs stay at `/knowledge/`; no duplicate article bodies or changed canonical URLs are introduced.
 
 Replaced the covers for grading, root quality and sugar processing. The user archived the former `素材库/15年/` images and explicitly excluded them from future use. The three rejected derived covers have been removed from published assets; replacements use new `-v2.webp` URLs to avoid stale image caches. The manifest records the new, still-accessible sources.
+
+## Topic-matched public photographs
+
+At the user's further request, the grading cover now uses the official JungKwanJang Heaven 30ji 600g tin photograph, and the sugar-processing cover uses an actual red-ginseng-slice photograph from Bransontea. `manifest.json` records each public page and image URL. Originals and source notes are kept under the project image library. Per-language captions and alt text identify the subjects accurately; the sugar article expressly does not allege that the photographed product contains added sugar. The user stated that they will handle image copyright matters. Original articles remain in all five Blog directories.

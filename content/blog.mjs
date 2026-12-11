@@ -24,7 +24,7 @@ export const blogArticles = await Promise.all(manifest.map(async entry => {
     // Questions and answers are copied from the visible Markdown, never invented.
     const faq = lines.join('\n').split('## Frequently asked questions')[1]?.split('\n---')[0] || '';
     const questions = [...faq.matchAll(/\*\*([^\n*]+\?)\*\*\n([^\n]+)/g)].map(match => ({ '@type': 'Question', name: plain(match[1]), acceptedAnswer: { '@type': 'Answer', text: plain(match[2]) } }));
-    return [language.code, { title, seoTitle: language.code === 'en' ? entry.seoTitle : title, description, body, questions }];
+    return [language.code, { photoAlt: entry.photoAlt?.[language.code] || blogUi[language.code].photo, photoCaption: entry.photoCaptions?.[language.code] || blogUi[language.code].photo, title, seoTitle: language.code === 'en' ? entry.seoTitle : title, description, body, questions }];
   })));
   return { ...entry, kind: 'blog', translations };
 }));

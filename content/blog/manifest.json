@@ -26,11 +26,30 @@
     "date": "2026-12-11",
     "description": "Korean red ginseng is graded Heaven, Earth, Good and Cut. What the scorecard measures, what \"roots per 600g\" means, and what grade cannot tell you.",
     "seoTitle": "How Ginseng Is Graded: Cheon-sam to Jeol-sam",
-    "image": "/images/blog/how-ginseng-is-graded-v2.webp",
-    "photoSource": "素材库/林下参基地/林下参照片/DSC_4364.JPG",
+    "image": "/images/blog/jungkwanjang-heaven-30-600g-v3.webp",
+    "photoSource": "素材库/网站博客外部配图/2026-12-11/jungkwanjang-heaven-30-600g.jpg",
     "sourceEnglish": "03_how-ginseng-is-graded.md",
     "sourceChinese": "03_分级到底在分什么.md",
-    "sourceSha256": "188f4a666e5f5e477acda6efb1b5f6c9b441b325352d047d4f75a6a6a5208363"
+    "sourceSha256": "188f4a666e5f5e477acda6efb1b5f6c9b441b325352d047d4f75a6a6a5208363",
+    "photoCredit": {
+      "name": "JungKwanJang",
+      "page": "https://jungkwanjang.kr/products/view.do?id=473&ref_id=379",
+      "image": "https://du5nhh695jaqx.cloudfront.net/brand/product/product/20210310/천삼30지_600g_1.jpg"
+    },
+    "photoAlt": {
+      "en": "JungKwanJang Korean red ginseng Heaven 30ji, 600 g tin",
+      "ja": "正官庄の高麗紅参・天参30支、600gの缶",
+      "ko": "정관장 천삼30지 600g 포장",
+      "zh-Hans": "正官庄高丽红参天参30支、600克铁罐包装",
+      "zh-Hant": "正官庄高麗紅參天參30支、600克鐵罐包裝"
+    },
+    "photoCaptions": {
+      "en": "JungKwanJang Heaven 30ji, 600 g: an example of the grade and root-count markings discussed in this guide.",
+      "ja": "正官庄・天参30支、600g。本記事で説明する等級と本数表示の実例です。",
+      "ko": "정관장 천삼30지 600g. 등급과 지수 표시를 보여 주는 예입니다.",
+      "zh-Hans": "正官庄天参30支、600克包装，对应本文讲解的等级与支数标示。",
+      "zh-Hant": "正官庄天參30支、600克包裝，對應本文講解的等級與支數標示。"
+    }
   },
   {
     "slug": "how-to-judge-ginseng-root-quality",
@@ -59,10 +78,29 @@
     "date": "2026-12-11",
     "description": "China caps sugar in red ginseng at 20%. Inspectors have found samples at 50%. Five tests you can run at the counter, and why the prettier root is usually the suspect one.",
     "seoTitle": "Sugar in Red Ginseng: How to Spot a Sugared Root",
-    "image": "/images/blog/sugar-in-red-ginseng-v2.webp",
-    "photoSource": "素材库/随手拍摄原素材/微信图片_20261207103618_286_97.jpg",
+    "image": "/images/blog/red-ginseng-slices-bransontea-v3.webp",
+    "photoSource": "素材库/网站博客外部配图/2026-12-11/red-ginseng-slices-bransontea.jpg",
     "sourceEnglish": "06_sugar-in-red-ginseng.md",
     "sourceChinese": "06_红参里那点糖.md",
-    "sourceSha256": "dc409d9ee035a014c0857f261e971a48aae1e75285f93fa6a0694ed421ed010f"
+    "sourceSha256": "dc409d9ee035a014c0857f261e971a48aae1e75285f93fa6a0694ed421ed010f",
+    "photoCredit": {
+      "name": "Bransontea",
+      "page": "https://bransontea.com/products/premium-korean-red-ginseng-slice",
+      "image": "https://bransontea.com/cdn/shop/files/Premium_Korean_Red_Ginseng_Slice-5.jpg?v=1755855137"
+    },
+    "photoAlt": {
+      "en": "Close-up photograph of reddish-brown dried red ginseng slices",
+      "ja": "赤褐色の乾燥した紅参切片の実写写真",
+      "ko": "적갈색 건조 홍삼 절편의 실물 사진",
+      "zh-Hans": "红棕色干燥红参切片实物近照",
+      "zh-Hant": "紅棕色乾燥紅參切片實物近照"
+    },
+    "photoCaptions": {
+      "en": "Red ginseng slices, illustrating their appearance only. This photograph does not imply that the pictured product contains added sugar.",
+      "ja": "紅参切片の形を紹介する写真です。写っている製品への糖添加を示すものではありません。",
+      "ko": "홍삼 절편의 형태를 보여 주는 사진입니다. 사진 속 제품에 당을 첨가했다는 뜻이 아닙니다.",
+      "zh-Hans": "红参切片形态示意。本文不据此认定图中产品添加糖。",
+      "zh-Hant": "紅參切片形態示意。本文不據此認定圖中產品添加糖。"
+    }
   }
 ]
